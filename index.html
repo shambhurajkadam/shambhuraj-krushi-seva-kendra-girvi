@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>शंभुराज कृषीसेवा केंद्र</title>
+<meta name="description" content="Shambhuraj Krushi Seva Kendra, Girvi — fertilizers, seeds, sprays and farm supplies. Billing and shop management.">
+<meta name="theme-color" content="#004B16">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--forest:#004B16;--forest2:#00330F;--green:#159B28;--gold:#FFD700;--red:#B42318;--ink:#13261A;--muted:#4F6B57;--line:#DCE5DA;--bg:#F4F7F1;--card:#FFFFFF;--soft:#E6F2E4;--warn:#7A4A00;--warnbg:#FFF3B0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Mukta",system-ui,sans-serif}
+a{color:var(--forest)}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;line-height:1.15}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw);padding-right:max(16px,4vw)}
+.top{background:var(--forest);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-block:12px}
+.brand{display:flex;align-items:center;gap:10px;flex:1 1 240px;text-decoration:none;color:#fff}
+.mark{width:40px;height:40px;border-radius:12px;background:var(--gold);display:grid;place-items:center;flex:none}
+.brand b{font-size:18px;font-weight:800;display:block}
+.brand small{color:#C9DCCD;font-size:12px}
+.nav{display:flex;flex-wrap:wrap;gap:4px}
+.nav a,.nav button{padding:8px 12px;border-radius:10px;color:#fff;text-decoration:none;font-weight:600;font-size:15px;background:none;border:0;cursor:pointer}
+.nav a.on{background:rgba(255,215,0,.18);color:var(--gold)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;background:rgba(255,255,255,.12);border-radius:999px;padding:4px 12px}
+.dot{width:8px;height:8px;border-radius:50%;background:#7CE08A}
+.dot.off{background:#FFB4A8}
+.langs{display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:3px}
+.langs button{border:0;border-radius:999px;padding:5px 12px;background:none;color:#fff;font-weight:600;cursor:pointer;min-height:32px}
+.langs button.on{background:var(--gold);color:var(--forest);font-weight:800}
+main{padding-block:20px 40px}
+.hero{background:var(--forest);color:#fff;border-radius:0 0 28px 28px;margin-top:-1px}
+.hero .wrap{padding-block:10px 26px;display:grid;gap:14px}
+.hero h1{font-size:clamp(30px,5vw,48px);font-weight:800}
+.hero p{margin:0;color:var(--gold);font-size:18px;font-weight:500}
+.search{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:0 14px;height:52px;max-width:640px}
+.search input{border:0;outline:0;flex:1;font-size:16px;background:transparent;color:var(--ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}
+.chip{flex:none;height:40px;padding:0 16px;border-radius:999px;border:1px solid #C9D6C6;background:#fff;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--forest);color:#fff;border-color:var(--forest)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.prod{display:flex;flex-direction:column;gap:6px}
+.prod .ph{height:120px;border-radius:12px;background:var(--soft);display:grid;place-items:center;color:var(--forest);overflow:hidden}
+.prod .ph img{width:100%;height:100%;object-fit:cover}
+.prod h3{font-size:17px;font-weight:700}
+.price{font-size:20px;font-weight:800;color:var(--forest)}
+.mrp{font-size:13px;color:var(--muted);text-decoration:line-through;margin-left:6px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px}
+.tag.ok{background:#E3F3E2;color:#0B6B1F}.tag.low{background:#FDEBD9;color:#8A3B00}.tag.out{background:#ECEFEC;color:#5A6660}
+.tag.bad{background:#FDE8E8;color:var(--red)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--forest);color:#fff;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--forest2)}
+.btn.line{background:#fff;color:var(--forest);border:1.5px solid var(--forest)}
+.btn.gold{background:var(--gold);color:var(--forest)}
+.btn.danger{background:#fff;color:var(--red);border:1.5px solid var(--red)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.between{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:12px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:22px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+label.f input,label.f select,label.f textarea{border:1px solid #C9D6C6;border-radius:10px;padding:10px 12px;font-size:16px;background:#fff;font-weight:400}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--muted);background:#F0F5EE;padding:10px 12px;white-space:nowrap}
+td{padding:10px 12px;border-top:1px solid #E7EEE5;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi span{display:block;font-size:14px;color:var(--muted)}
+.kpi b{display:block;font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.kpi.main{background:var(--forest);border-color:var(--forest);color:#fff}
+.kpi.main span{color:#C9DCCD}.kpi.main b{color:var(--gold)}
+.split{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.split>.big{flex:999 1 560px}
+.split>.side{flex:1 1 320px}
+.msg{border-radius:12px;padding:10px 14px;font-weight:600}
+.msg.err{background:#FDE8E8;color:#9B1C1C}.msg.ok{background:#E3F3E2;color:#0B6B1F}.msg.warn{background:var(--warnbg);color:var(--warn)}
+.list-pick{border:1px solid var(--line);border-radius:12px;background:#fff;max-height:260px;overflow:auto}
+.list-pick button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid #EEF2EC;background:#fff;padding:10px 12px;cursor:pointer}
+.list-pick button:hover{background:#F4F7F1}
+.qty{width:84px;border:1px solid #C9D6C6;border-radius:8px;padding:6px 8px;text-align:right}
+.payrow{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:10px}
+.payrow input{border:1px solid #C9D6C6;border-radius:10px;padding:10px 12px;text-align:right;font-size:17px}
+.totals{display:flex;flex-direction:column;gap:4px;border-top:1px dashed #C9D6C6;padding-top:10px}
+.totals div{display:flex;justify-content:space-between}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.foot{color:var(--muted);font-size:13px;padding-block:20px 40px}
+.invoice{background:#fff;color:#111;max-width:800px;margin:0 auto;padding:28px;border:1px solid var(--line);border-radius:12px}
+.invoice table{font-size:14px}
+.invoice th{background:#F3F3F3;color:#333}
+dialog{border:0;border-radius:18px;padding:20px;max-width:min(520px,92vw);width:100%}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+@media(max-width:600px){.payrow{grid-template-columns:100px 1fr}.hero{border-radius:0 0 20px 20px}th,td{padding:8px 6px}table{font-size:14px}}
+@media print{.top,.noprint,.foot{display:none!important}body{background:#fff}main{padding:0}.invoice{border:0;padding:0;max-width:none}}
+</style>
+</head>
+<body>
+<header class="top noprint">
+  <div class="wrap">
+    <a class="brand" href="#home">
+      <span class="mark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#004B16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V11"/><path d="M12 11C12 7 9 4 4 4c0 5 3 7 8 7z"/><path d="M12 13c0-4 3-7 8-7 0 5-3 7-8 7z"/></svg></span>
+      <span><b>शंभुराज कृषीसेवा केंद्र</b><small>Girvi · गिरवी</small></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Main"></nav>
+    <span class="pill" id="net"><span class="dot"></span><span>Online</span></span>
+  </div>
+</header>
+<main id="app"><div class="wrap empty">Loading…</div></main>
+<dialog id="dlg"></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+// ================= config =================
+const SUPABASE_URL = 'https://qxhzzauvzmdmivfdsacv.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF4aHp6YXV2em1kbWl2ZmRzYWN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDU4NDQsImV4cCI6MjExMjcyMTg0NH0.AiMxCMPip5JIF-Phd3zfRT9YxLVXWaJSJuux7cepTnU'; // public key, safe in the browser; data is protected by database security rules
+const SHOP_WA = '918552011297';
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+
+// ================= state =================
+const S = {
+  lang: store.get('ksk.lang', 'mr'),
+  user: null, role: null, perms: [], name: '',
+  cats: [], settings: {}, products: [], online: navigator.onLine,
+  catSel: 'all', q: '',
+  bill: null
+};
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const r2 = (x) => Math.round((x + Number.EPSILON) * 100) / 100;
+const inr = (x, d = 0) => '₹' + Number(x || 0).toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d });
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
+const can = (p) => S.role === 'owner' || S.perms.includes(p);
+const isStaff = () => S.role === 'owner' || S.role === 'staff';
+
+const T = {
+  mr: { tagline: 'नाते आपले विश्वासाचे..', search: 'खते, बियाणे, औषधे शोधा', all: 'सर्व', avail: 'उपलब्ध', low: 'थोडेच शिल्लक', out: 'स्टॉक संपला', ask: 'WhatsApp वर विचारा', hours: 'वेळ', hoursTxt: 'सोम–शनि सकाळी 7:30 – संध्या 7:30 · रवि सकाळी 7:30 – दुपारी 12', visit: 'दुकानात या', dir: 'दुकानाचा पत्ता', noProd: 'लवकरच उत्पादने येथे दिसतील.', products: 'उत्पादने', login: 'लॉगिन', contact: 'संपर्क' },
+  en: { tagline: 'Your trusted partner for modern farming.', search: 'Search fertilizers, seeds, sprays', all: 'All', avail: 'In stock', low: 'Few left', out: 'Out of stock', ask: 'Ask on WhatsApp', hours: 'Hours', hoursTxt: 'Mon–Sat 7:30 am – 7:30 pm · Sun 7:30 am – 12 noon', visit: 'Visit the shop', dir: 'Directions', noProd: 'Products will appear here soon.', products: 'Products', login: 'Login', contact: 'Contact' }
+};
+const t = (k) => (T[S.lang] || T.mr)[k];
+
+const friendly = (e) => {
+  const m = (e && (e.message || e.error_description || e.msg)) || String(e);
+  if (/PERMISSION_DENIED/.test(m)) return 'You do not have permission for this. Ask the owner.';
+  if (/INSUFFICIENT_STOCK/.test(m)) return 'Not enough stock: ' + m.replace(/^.*INSUFFICIENT_STOCK:\s*/, '');
+  if (/CREDIT_LIMIT_EXCEEDED/.test(m)) return 'Credit limit crossed: ' + m.replace(/^.*CREDIT_LIMIT_EXCEEDED:\s*/, '');
+  if (/UNKNOWN_DEVICE/.test(m)) return 'This counter is not registered. Owner: add it under Settings → Devices.';
+  if (/Invalid login credentials/i.test(m)) return 'Wrong email or password.';
+  if (/Failed to fetch|NetworkError/i.test(m)) return 'No internet connection. Please try again.';
+  if (/duplicate key.*mobile/i.test(m)) return 'A farmer with this mobile number already exists.';
+  return m;
+};
+const msg = (type, text) => `<div class="msg ${type}" role="${type === 'err' ? 'alert' : 'status'}">${esc(text)}</div>`;
+
+// ================= data =================
+async function loadPublic() {
+  const [c, s] = await Promise.all([
+    sb.from('categories').select('id,slug,name_en,name_mr,sort_order').order('sort_order'),
+    sb.from('settings').select('key,value')
+  ]);
+  S.cats = c.data || [];
+  S.settings = Object.fromEntries((s.data || []).map((r) => [r.key, r.value]));
+}
+async function loadProducts() {
+  const { data, error } = await sb.from('products')
+    .select('id,category_id,name,name_mr,manufacturer,unit,pack_size,hsn_code,gst_rate,price_includes_tax,mrp,selling_price,discount_percent,barcode,low_stock_threshold,is_active,is_published,description,product_images(storage_path,is_primary),inventory(qty_on_hand,reserved_qty)')
+    .is('deleted_at', null).order('name');
+  if (error) throw error;
+  S.products = (data || []).map((p) => {
+    const inv = Array.isArray(p.inventory) ? p.inventory[0] : p.inventory;
+    const img = (p.product_images || []).find((i) => i.is_primary) || (p.product_images || [])[0];
+    return { ...p, stock: inv ? Number(inv.qty_on_hand) - Number(inv.reserved_qty) : 0,
+      img: img ? `${SUPABASE_URL}/storage/v1/object/public/product-images/${img.storage_path}` : null };
+  });
+}
+async function loadMe() {
+  const { data: { session } } = await sb.auth.getSession();
+  S.user = session?.user || null; S.role = null; S.perms = [];
+  if (!S.user) return;
+  const { data } = await sb.rpc('my_permissions');
+  S.role = data?.role || 'customer'; S.perms = data?.permissions || [];
+  const { data: prof } = await sb.from('profiles').select('full_name').eq('id', S.user.id).maybeSingle();
+  S.name = prof?.full_name || S.user.email || '';
+}
+
+// ================= shell =================
+function renderNav(route) {
+  const links = [];
+  if (isStaff()) {
+    links.push(['dashboard', 'Dashboard'], ['billing', 'New bill']);
+    if (can('sales.view_all') || can('billing.create')) links.push(['bills', 'Bills']);
+    if (can('products.manage') || can('stock.view')) links.push(['products', 'Products']);
+    if (can('customers.view')) links.push(['customers', 'Farmers']);
+    if (S.role === 'owner') links.push(['settings', 'Settings']);
+    links.push(['home', 'Shop page']);
+  } else {
+    links.push(['home', t('products')]);
+  }
+  const nav = $('#nav');
+  nav.innerHTML = links.map(([r, l]) => `<a href="#${r}" class="${route === r ? 'on' : ''}">${esc(l)}</a>`).join('') +
+    (S.user ? `<button type="button" id="logout">Logout</button>` : `<a href="#login" class="${route === 'login' ? 'on' : ''}">${esc(t('login'))}</a>`) +
+    (!isStaff() ? `<span class="langs" role="group" aria-label="Language"><button type="button" data-lang="mr" class="${S.lang === 'mr' ? 'on' : ''}">मराठी</button><button type="button" data-lang="en" class="${S.lang === 'en' ? 'on' : ''}">EN</button></span>` : '');
+  nav.querySelectorAll('[data-lang]').forEach((b) => b.onclick = () => { S.lang = b.dataset.lang; store.set('ksk.lang', S.lang); route_(); });
+  const lo = $('#logout'); if (lo) lo.onclick = async () => { await sb.auth.signOut(); S.user = null; S.role = null; S.perms = []; location.hash = '#home'; route_(); };
+}
+function setNet() {
+  const el = $('#net'); S.online = navigator.onLine;
+  el.innerHTML = `<span class="dot ${S.online ? '' : 'off'}"></span><span>${S.online ? 'Online' : 'Offline'}</span>`;
+}
+addEventListener('online', setNet); addEventListener('offline', setNet);
+
+const VIEWS = {};
+async function route_() {
+  const route = (location.hash.replace('#', '') || (isStaff() ? 'dashboard' : 'home')).split('/')[0];
+  const staffOnly = ['dashboard', 'billing', 'bills', 'products', 'customers', 'settings', 'invoice'];
+  renderNav(route);
+  const app = $('#app');
+  if (staffOnly.includes(route) && !isStaff()) { location.hash = S.user ? '#home' : '#login'; return; }
+  const v = VIEWS[route] || VIEWS.home;
+  try { await v(app); } catch (e) { app.innerHTML = `<div class="wrap">${msg('err', friendly(e))}</div>`; }
+}
+addEventListener('hashchange', route_);
+
+// ================= public shop =================
+VIEWS.home = async (app) => {
+  if (!S.products.length) { try { await loadProducts(); } catch {} }
+  const s = S.settings;
+  const visible = S.products.filter((p) => p.is_published && p.is_active);
+  const draw = () => {
+    const q = S.q.trim().toLowerCase();
+    const list = visible.filter((p) => (S.catSel === 'all' || p.category_id === S.catSel) &&
+      (!q || [p.name, p.name_mr, p.manufacturer].some((x) => (x || '').toLowerCase().includes(q))));
+    $('#plist').innerHTML = list.length ? list.map((p) => {
+      const thr = Number(p.low_stock_threshold || 0);
+      const tag = p.stock <= 0 ? `<span class="tag out">${t('out')}</span>` : p.stock <= thr ? `<span class="tag low">${t('low')}</span>` : `<span class="tag ok">${t('avail')}</span>`;
+      const nm = S.lang === 'mr' && p.name_mr ? p.name_mr : p.name;
+      const price = r2(p.selling_price * (1 - (p.discount_percent || 0) / 100));
+      const wa = `https://wa.me/${SHOP_WA}?text=${encodeURIComponent('नमस्कार, मला याबद्दल माहिती हवी आहे: ' + p.name + (p.pack_size ? ' (' + p.pack_size + ')' : ''))}`;
+      return `<article class="card prod">
+        <div class="ph">${p.img ? `<img src="${esc(p.img)}" alt="${esc(nm)}" loading="lazy">` : `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 21v-9M12 12C12 8 9 5 4 5c0 5 3 7 8 7zM12 14c0-4 3-7 8-7 0 5-3 7-8 7z"/></svg>`}</div>
+        <span class="small muted">${esc([p.manufacturer, p.pack_size].filter(Boolean).join(' · '))}</span>
+        <h3>${esc(nm)}</h3>
+        <div><span class="price">${inr(price, price % 1 ? 2 : 0)}</span>${p.mrp && Number(p.mrp) > price ? `<span class="mrp">${inr(p.mrp)}</span>` : ''}</div>
+        <div class="row between">${tag}<a class="btn line sm" href="${wa}" target="_blank" rel="noopener">${t('ask')}</a></div>
+      </article>`;
+    }).join('') : `<div class="empty card" style="grid-column:1/-1">${esc(t('noProd'))}</div>`;
+  };
+  app.innerHTML = `
+  <section class="hero"><div class="wrap">
+    <h1>${S.lang === 'mr' ? 'शंभुराज कृषीसेवा केंद्र' : 'Shambhuraj Krushi Seva Kendra'}</h1>
+    <p>${esc(t('tagline'))}</p>
+    <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4F6B57" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="${esc(t('search'))}" aria-label="${esc(t('search'))}" value="${esc(S.q)}"></label>
+  </div></section>
+  <div class="wrap" style="padding-top:16px">
+    <div class="chips" id="chips">
+      <button type="button" class="chip ${S.catSel === 'all' ? 'on' : ''}" data-c="all">${esc(t('all'))}</button>
+      ${S.cats.map((c) => `<button type="button" class="chip ${S.catSel === c.id ? 'on' : ''}" data-c="${c.id}">${esc(S.lang === 'mr' ? c.name_mr : c.name_en)}</button>`).join('')}
+    </div>
+    <div class="grid" id="plist"></div>
+    <div class="info">
+      <div class="card stack"><h2 style="font-size:20px">${esc(t('hours'))}</h2><p style="margin:0">${esc(t('hoursTxt'))}</p></div>
+      <div class="card stack"><h2 style="font-size:20px">${esc(t('contact'))}</h2>
+        <p style="margin:0">WhatsApp: +91 85520 11297</p>
+        <div class="row"><a class="btn" href="https://wa.me/${SHOP_WA}" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn line" href="${esc(s.shop_maps_url || 'https://maps.app.goo.gl/caaJSfuwguaJ7iJe8')}" target="_blank" rel="noopener">${esc(t('dir'))}</a></div></div>
+    </div>
+  </div>`;
+  draw();
+  $('#q').oninput = (e) => { S.q = e.target.value; draw(); };
+  $('#chips').onclick = (e) => {
+    const b = e.target.closest('[data-c]'); if (!b) return;
+    S.catSel = b.dataset.c === 'all' ? 'all' : Number(b.dataset.c);
+    $('#chips').querySelectorAll('.chip').forEach((x) => x.classList.toggle('on', x === b)); draw();
+  };
+};
+
+// ================= login =================
+VIEWS.login = async (app) => {
+  let mode = 'in';
+  const draw = (note = '') => {
+    app.innerHTML = `<div class="wrap" style="max-width:460px"><form class="card stack" id="lf">
+      <h1 style="font-size:28px">${mode === 'in' ? 'Login' : 'Create account'}</h1>
+      <p class="muted small" style="margin:0">Owner and staff use the email and password given by the owner.</p>
+      ${note}
+      ${mode === 'up' ? `<label class="f">Full name<input id="lname" autocomplete="name" required></label>` : ''}
+      <label class="f">Email<input id="lemail" type="email" autocomplete="email" required></label>
+      <label class="f">Password<input id="lpass" type="password" autocomplete="${mode === 'in' ? 'current-password' : 'new-password'}" minlength="8" required></label>
+      <button class="btn" type="submit">${mode === 'in' ? 'Login' : 'Create account'}</button>
+      <button class="btn line" type="button" id="swap">${mode === 'in' ? 'New here? Create account' : 'Have an account? Login'}</button>
+    </form></div>`;
+    $('#swap').onclick = () => { mode = mode === 'in' ? 'up' : 'in'; draw(); };
+    $('#lf').onsubmit = async (e) => {
+      e.preventDefault();
+      const email = $('#lemail').value.trim(), password = $('#lpass').value;
+      try {
+        if (mode === 'in') {
+          const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw error;
+          await loadMe(); S.products = []; location.hash = isStaff() ? '#dashboard' : '#home'; route_();
+        } else {
+          const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: $('#lname').value.trim() } } });
+          if (error) throw error;
+          if (!data.session) { mode = 'in'; draw(msg('ok', 'Account created. Check your email and click the confirmation link, then log in.')); return; }
+          await loadMe(); location.hash = isStaff() ? '#dashboard' : '#home'; route_();
+        }
+      } catch (err) { draw(msg('err', friendly(err))); }
+    };
+  };
+  draw();
+};
+
+// ================= dashboard =================
+VIEWS.dashboard = async (app) => {
+  let from = today(), to = today(), per = 'today';
+  const draw = async () => {
+    app.innerHTML = `<div class="wrap stack"><div class="row between"><h1 style="font-size:30px">Namaskar${S.name ? ', ' + esc(S.name.split('@')[0]) : ''}</h1>
+      <div class="row" id="per">${[['today', 'Today'], ['week', '7 days'], ['month', 'This month'], ['year', 'This FY']].map(([k, l]) => `<button type="button" class="btn sm ${per === k ? '' : 'line'}" data-p="${k}">${l}</button>`).join('')}</div></div>
+      <div id="dash">${'<div class="empty">Loading…</div>'}</div></div>`;
+    $('#per').onclick = (e) => {
+      const b = e.target.closest('[data-p]'); if (!b) return; per = b.dataset.p;
+      const d = new Date(); const f = new Date(d);
+      if (per === 'today') {} else if (per === 'week') f.setDate(d.getDate() - 6);
+      else if (per === 'month') f.setDate(1);
+      else { f.setFullYear(d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1, 3, 1); }
+      from = `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`; to = today(); draw();
+    };
+    if (!can('reports.view')) { $('#dash').innerHTML = `<div class="card">${msg('warn', 'Reports are not enabled for your account.')}<p><a class="btn" href="#billing">Start a new bill</a></p></div>`; return; }
+    const [{ data: r, error }, inv, ord, conf] = await Promise.all([
+      sb.rpc('report_financial_summary', { p_from: from, p_to: to }),
+      sb.from('inventory').select('qty_on_hand,reserved_qty,products!inner(name,unit,low_stock_threshold,deleted_at)'),
+      sb.from('online_orders').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+      S.role === 'owner' ? sb.from('stock_conflicts').select('id', { count: 'exact', head: true }).is('resolved_at', null) : Promise.resolve({ count: 0 })
+    ]);
+    if (error) throw error;
+    const low = (inv.data || []).filter((i) => !i.products.deleted_at && Number(i.qty_on_hand) - Number(i.reserved_qty) <= Number(i.products.low_stock_threshold));
+    const c = r.collections, sl = r.sales;
+    $('#dash').innerHTML = `
+      <div class="kpis">
+        <div class="kpi main"><span>Sales (bills total)</span><b>${inr(sl.gross_sales)}</b><span>${sl.bills} bills</span></div>
+        <div class="kpi"><span>Money collected</span><b>${inr(c.total)}</b><span class="small">Cash ${inr(c.cash)} · UPI ${inr(c.upi)} · Bank ${inr(c.bank_transfer)}</span></div>
+        <div class="kpi"><span>Given on credit (udhar)</span><b style="color:var(--warn)">${inr(sl.given_on_credit)}</b><span class="small">All farmers' dues ${inr(r.outstanding.customers)}</span></div>
+        ${r.profit ? `<div class="kpi"><span>Gross profit</span><b>${inr(r.profit.gross_profit)}</b><span class="small">Net after expenses ${inr(r.profit.net_profit)}</span></div>` : ''}
+      </div>
+      <div class="split" style="margin-top:16px">
+        <section class="card big stack"><h2 style="font-size:20px">Low stock (${low.length})</h2>
+          ${low.length ? `<div class="scroll"><table><thead><tr><th>Product</th><th class="n">Available</th><th class="n">Alert at</th></tr></thead><tbody>${low.slice(0, 15).map((i) => `<tr><td>${esc(i.products.name)}</td><td class="n">${Number(i.qty_on_hand) - Number(i.reserved_qty)} ${esc(i.products.unit)}</td><td class="n">${Number(i.products.low_stock_threshold)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted" style="margin:0">No product is below its alert level.</p>'}
+        </section>
+        <section class="card side stack"><h2 style="font-size:20px">Needs attention</h2>
+          <div class="row between"><span>Online orders to confirm</span><b>${ord.count || 0}</b></div>
+          ${S.role === 'owner' ? `<div class="row between"><span>Offline stock conflicts</span><b>${conf.count || 0}</b></div>` : ''}
+          <div class="row between"><span>Purchases (period)</span><b>${inr(r.purchases)}</b></div>
+          <div class="row between"><span>Expenses (period)</span><b>${inr(r.expenses)}</b></div>
+          <div class="row between"><span>Owed to suppliers</span><b>${inr(r.outstanding.suppliers)}</b></div>
+          <a class="btn" href="#billing">+ New bill</a>
+        </section>
+      </div>`;
+  };
+  await draw();
+};
+
+// ================= billing =================
+function newBill() {
+  return { txn: uuid(), customer: null, walkin: '', items: [], pay: { cash: '', upi: '', bank_transfer: '' }, ref: '' };
+}
+function calcLine(it) {
+  const p = it.p, gross = r2(it.qty * it.price), net = r2(gross - (it.disc || 0)), rate = Number(p.gst_rate || 0);
+  let taxable, tax;
+  if (rate > 0) { if (p.price_includes_tax) { taxable = r2(net * 100 / (100 + rate)); tax = r2(net - taxable); } else { taxable = net; tax = r2(net * rate / 100); } }
+  else { taxable = net; tax = 0; }
+  return { gross, net, taxable, tax, total: r2(taxable + tax) };
+}
+VIEWS.billing = async (app) => {
+  if (!can('billing.create')) { app.innerHTML = `<div class="wrap">${msg('warn', 'Billing is not enabled for your account.')}</div>`; return; }
+  await loadProducts();
+  const { data: devices } = await sb.from('devices').select('id,code,name').eq('is_active', true).order('code');
+  let dev = store.get('ksk.device', null);
+  if (!devices?.find((d) => d.id === dev)) dev = devices?.[0]?.id || null;
+  S.bill = store.get('ksk.bill', null) || newBill();
+  // re-attach product objects to a saved draft
+  S.bill.items = S.bill.items.map((it) => ({ ...it, p: S.products.find((p) => p.id === it.pid) })).filter((it) => it.p);
+  const save = () => store.set('ksk.bill', { ...S.bill, items: S.bill.items.map(({ p, ...rest }) => rest) });
+
+  app.innerHTML = `<div class="wrap split">
+    <section class="big stack">
+      <div class="row between"><h1 style="font-size:28px">New bill</h1>
+        <label class="f" style="flex-direction:row;align-items:center;gap:8px">Counter
+          <select id="dev">${(devices || []).map((d) => `<option value="${d.id}" ${d.id === dev ? 'selected' : ''}>${esc(d.code)} · ${esc(d.name)}</option>`).join('') || '<option value="">None registered</option>'}</select></label></div>
+      ${!devices?.length ? msg('warn', S.role === 'owner' ? 'Register this counter first: Settings → Devices.' : 'No counter registered yet. Ask the owner.') : ''}
+      <div class="card stack" id="custBox"></div>
+      <div class="card stack">
+        <label class="search" style="border:1.5px solid var(--forest);max-width:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#004B16" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="pq" placeholder="Type product name or scan barcode…" aria-label="Add product" autocomplete="off"></label>
+        <div id="pres"></div>
+        <div class="scroll"><table><thead><tr><th>Product</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Disc ₹</th><th class="n">Amount</th><th></th></tr></thead><tbody id="lines"></tbody></table></div>
+      </div>
+    </section>
+    <aside class="side card stack" id="payBox"></aside>
+  </div>`;
+
+  $('#dev').onchange = (e) => { dev = e.target.value; store.set('ksk.device', dev); };
+  if (dev) store.set('ksk.device', dev);
+
+  const drawCust = () => {
+    const c = S.bill.customer;
+    $('#custBox').innerHTML = c ? `<div class="row between"><div><b style="font-size:17px">${esc(c.name)}</b><div class="small muted">${esc([c.village, c.mobile].filter(Boolean).join(' · '))}</div></div>
+        <div class="small">Dues <b>${inr(c.outstanding)}</b> · Limit <b>${inr(c.credit_limit)}</b></div>
+        <button class="btn line sm" type="button" id="cclear">Change</button></div>`
+      : `<div class="row"><label class="f" style="flex:1 1 220px">Farmer (search name, village or mobile)<input id="cq" autocomplete="off" placeholder="Search registered farmer…"></label>
+         <label class="f" style="flex:1 1 180px">or walk-in name<input id="walk" value="${esc(S.bill.walkin)}" placeholder="Optional"></label></div><div id="cres"></div>`;
+    if (c) { $('#cclear').onclick = () => { S.bill.customer = null; save(); drawCust(); drawPay(); }; return; }
+    $('#walk').oninput = (e) => { S.bill.walkin = e.target.value; save(); };
+    let tm;
+    $('#cq').oninput = (e) => {
+      clearTimeout(tm); const q = e.target.value.trim();
+      if (q.length < 2) { $('#cres').innerHTML = ''; return; }
+      tm = setTimeout(async () => {
+        const like = `%${q.replace(/[%_,()]/g, '')}%`;
+        const { data } = await sb.from('customer_balances').select('customer_id,name,village,mobile,credit_limit,outstanding')
+          .or(`name.ilike.${like},village.ilike.${like},mobile.ilike.${like}`).limit(8);
+        $('#cres').innerHTML = (data || []).length ? `<div class="list-pick">${data.map((r, i) => `<button type="button" data-i="${i}"><span><b>${esc(r.name)}</b> <span class="muted small">${esc(r.village || '')}</span></span><span class="small">${esc(r.mobile || '')} · dues ${inr(r.outstanding)}</span></button>`).join('')}</div>` : '<p class="muted small" style="margin:0">No farmer found. Add them under Farmers.</p>';
+        $('#cres').querySelectorAll('[data-i]').forEach((b) => b.onclick = () => {
+          const r = data[Number(b.dataset.i)];
+          S.bill.customer = { id: r.customer_id, name: r.name, village: r.village, mobile: r.mobile, credit_limit: Number(r.credit_limit), outstanding: Number(r.outstanding) };
+          save(); drawCust(); drawPay();
+        });
+      }, 250);
+    };
+  };
+
+  const drawLines = () => {
+    $('#lines').innerHTML = S.bill.items.length ? S.bill.items.map((it, i) => {
+      const L = calcLine(it);
+      return `<tr><td><b>${esc(it.p.name)}</b><div class="small muted">${esc(it.p.unit)} · GST ${Number(it.p.gst_rate)}%${it.p.price_includes_tax ? ' incl.' : ''} · stock ${it.p.stock}</div></td>
+        <td class="n"><input class="qty" type="number" min="0.001" step="any" value="${it.qty}" data-q="${i}" aria-label="Quantity"></td>
+        <td class="n">${can('billing.edit_price') ? `<input class="qty" type="number" min="0" step="any" value="${it.price}" data-r="${i}" aria-label="Rate">` : inr(it.price, 2)}</td>
+        <td class="n"><input class="qty" type="number" min="0" step="any" value="${it.disc || 0}" data-d="${i}" aria-label="Discount"></td>
+        <td class="n"><b>${inr(L.total, 2)}</b></td>
+        <td><button class="btn danger sm" type="button" data-x="${i}" aria-label="Remove line">✕</button></td></tr>`;
+    }).join('') : `<tr><td colspan="6" class="empty">Add products above.</td></tr>`;
+    const upd = (sel, key) => $('#lines').querySelectorAll(sel).forEach((el) => el.onchange = () => {
+      const i = Number(el.dataset[key]); const v = Math.max(0, Number(el.value) || 0);
+      if (key === 'q') S.bill.items[i].qty = v || 1; if (key === 'r') S.bill.items[i].price = v; if (key === 'd') S.bill.items[i].disc = v;
+      save(); setTimeout(() => { drawLines(); drawPay(); }, 0);
+    });
+    upd('[data-q]', 'q'); upd('[data-r]', 'r'); upd('[data-d]', 'd');
+    $('#lines').querySelectorAll('[data-x]').forEach((b) => b.onclick = () => { S.bill.items.splice(Number(b.dataset.x), 1); save(); drawLines(); drawPay(); });
+  };
+
+  const addProduct = (p) => {
+    const ex = S.bill.items.find((it) => it.pid === p.id);
+    if (ex) ex.qty += 1;
+    else S.bill.items.push({ pid: p.id, p, qty: 1, price: Number(p.selling_price), disc: r2(Number(p.selling_price) * (p.discount_percent || 0) / 100) });
+    $('#pq').value = ''; $('#pres').innerHTML = ''; save(); drawLines(); drawPay(); $('#pq').focus();
+  };
+  $('#pq').oninput = (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    if (!q) { $('#pres').innerHTML = ''; return; }
+    const exact = S.products.find((p) => p.barcode && p.barcode === q);
+    if (exact) { addProduct(exact); return; }
+    const res = S.products.filter((p) => p.is_active && [p.name, p.name_mr, p.manufacturer, p.hsn_code].some((x) => (x || '').toLowerCase().includes(q))).slice(0, 8);
+    $('#pres').innerHTML = res.length ? `<div class="list-pick">${res.map((p, i) => `<button type="button" data-i="${i}"><span><b>${esc(p.name)}</b> <span class="small muted">${esc(p.pack_size || '')}</span></span><span class="small">${inr(p.selling_price, 2)} · stock ${p.stock}</span></button>`).join('')}</div>` : '<p class="muted small" style="margin:0">No product found.</p>';
+    $('#pres').querySelectorAll('[data-i]').forEach((b) => b.onclick = () => addProduct(res[Number(b.dataset.i)]));
+  };
+  $('#pq').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); const b = $('#pres [data-i]'); if (b) b.click(); } };
+
+  const drawPay = (note = '') => {
+    let sum = 0; S.bill.items.forEach((it) => { sum += calcLine(it).total; });
+    let taxable = 0, tax = 0; S.bill.items.forEach((it) => { const L = calcLine(it); taxable += L.taxable; tax += L.tax; });
+    const grand = Math.round(sum);
+    const paid = ['cash', 'upi', 'bank_transfer'].reduce((a, k) => a + (Number(S.bill.pay[k]) || 0), 0);
+    const credit = Math.max(0, grand - paid);
+    const c = S.bill.customer;
+    const warn = paid > grand ? msg('err', 'Payments are more than the bill total.')
+      : credit > 0 && !c ? msg('warn', 'Unpaid amount needs a registered farmer (credit).')
+      : credit > 0 && c && c.outstanding + credit > c.credit_limit ? msg('warn', `Credit crosses this farmer's limit (${inr(c.credit_limit)}).`) : '';
+    $('#payBox').innerHTML = `<h2 style="font-size:20px">Payment</h2>
+      <div class="totals"><div><span>Taxable value</span><span>${inr(taxable, 2)}</span></div><div><span>GST (CGST + SGST)</span><span>${inr(tax, 2)}</span></div>
+      <div style="font-size:22px;font-weight:800;color:var(--forest)"><span>Bill total</span><span>${inr(grand)}</span></div></div>
+      <div class="payrow"><label for="pcash">Cash</label><input id="pcash" type="number" min="0" step="any" value="${S.bill.pay.cash}" placeholder="0"></div>
+      <div class="payrow"><label for="pupi">UPI</label><input id="pupi" type="number" min="0" step="any" value="${S.bill.pay.upi}" placeholder="0"></div>
+      <div class="payrow"><label for="pbank">Bank transfer</label><input id="pbank" type="number" min="0" step="any" value="${S.bill.pay.bank_transfer}" placeholder="0"></div>
+      <div class="row"><button class="btn line sm" type="button" id="allcash">All cash</button><button class="btn line sm" type="button" id="allupi">All UPI</button></div>
+      <div class="totals"><div><span>Paid now</span><b>${inr(paid)}</b></div><div style="color:var(--warn)"><span>On credit (udhar)</span><b>${inr(credit)}</b></div></div>
+      ${warn}${note}
+      <button class="btn" type="button" id="saveBill" style="min-height:54px;font-size:17px" ${!S.bill.items.length || !dev || paid > grand ? 'disabled' : ''}>Save bill</button>
+      <button class="btn line sm" type="button" id="clearBill">Clear bill</button>`;
+    const bind = (id, k) => { $(id).onchange = (e) => { S.bill.pay[k] = e.target.value; save(); setTimeout(() => drawPay(), 0); }; };
+    bind('#pcash', 'cash'); bind('#pupi', 'upi'); bind('#pbank', 'bank_transfer');
+    $('#allcash').onclick = () => { S.bill.pay = { cash: grand, upi: '', bank_transfer: '' }; save(); drawPay(); };
+    $('#allupi').onclick = () => { S.bill.pay = { cash: '', upi: grand, bank_transfer: '' }; save(); drawPay(); };
+    $('#clearBill').onclick = () => { S.bill = newBill(); save(); drawCust(); drawLines(); drawPay(); };
+    $('#saveBill').onclick = async () => {
+      const btn = $('#saveBill'); btn.disabled = true; btn.textContent = 'Saving…';
+      const payload = {
+        client_txn_id: S.bill.txn, device_id: dev, customer_id: c ? c.id : null, customer_name: c ? c.name : S.bill.walkin, is_gst: true,
+        items: S.bill.items.map((it) => ({ product_id: it.pid, qty: it.qty, unit_price: it.price, discount_amount: it.disc || 0 })),
+        payments: ['cash', 'upi', 'bank_transfer'].filter((k) => Number(S.bill.pay[k]) > 0).map((k) => ({ client_txn_id: uuid(), method: k, amount: Number(S.bill.pay[k]) }))
+      };
+      const { data, error } = await sb.rpc('post_sale', { p: payload });
+      if (error) { drawPay(msg('err', friendly(error))); return; }
+      S.bill = newBill(); save(); S.products = [];
+      location.hash = '#invoice/' + data.sale_id;
+    };
+  };
+  drawCust(); drawLines(); drawPay();
+};
+
+// ================= invoice =================
+VIEWS.invoice = async (app) => {
+  const id = location.hash.split('/')[1];
+  const [{ data: s, error }, { data: items }, { data: inv }, { data: pays }] = await Promise.all([
+    sb.from('sales').select('id,customer_id,customer_name,is_interstate,subtotal,discount_total,taxable_total,cgst_total,sgst_total,igst_total,round_off,grand_total,paid_amount,credit_amount,status,sale_date,cancel_reason').eq('id', id).single(),
+    sb.from('sale_items').select('line_no,product_name,hsn_code,unit,qty,unit_price,discount_amount,gst_rate,taxable_value,cgst,sgst,igst,line_total').eq('sale_id', id).order('line_no'),
+    sb.from('invoices').select('invoice_no,doc_type,is_cancelled').eq('sale_id', id).neq('doc_type', 'credit_note').maybeSingle(),
+    sb.from('payments').select('method,amount,is_reversed').eq('sale_id', id)
+  ]);
+  if (error) throw error;
+  let cust = null;
+  if (s.customer_id) { const { data } = await sb.from('customers').select('name,village,mobile,whatsapp,gstin').eq('id', s.customer_id).maybeSingle(); cust = data; }
+  const set = S.settings;
+  const gstin = typeof set.shop_gstin === 'string' ? set.shop_gstin : '';
+  const waNum = cust?.whatsapp || cust?.mobile;
+  const waText = `शंभुराज कृषीसेवा केंद्र\nBill ${inv?.invoice_no || ''} · ${s.sale_date}\nTotal ${inr(s.grand_total)} · Paid ${inr(s.paid_amount)}${Number(s.credit_amount) ? ' · Credit ' + inr(s.credit_amount) : ''}\nधन्यवाद!`;
+  app.innerHTML = `<div class="wrap stack">
+    <div class="row noprint"><a class="btn line sm" href="#billing">+ Next bill</a><button class="btn sm" type="button" id="pr">Print</button>
+      ${waNum ? `<a class="btn gold sm" target="_blank" rel="noopener" href="https://wa.me/91${esc(waNum)}?text=${encodeURIComponent(waText)}">Send on WhatsApp</a>` : ''}
+      <a class="btn line sm" href="#bills">All bills</a></div>
+    ${s.status === 'cancelled' ? msg('err', 'This bill is CANCELLED: ' + (s.cancel_reason || '')) : ''}
+    <div class="invoice">
+      <div class="row between" style="align-items:flex-start">
+        <div><h1 style="font-size:24px">शंभुराज कृषीसेवा केंद्र</h1><div>Shambhuraj Krushi Seva Kendra, Girvi, Maharashtra</div><div>WhatsApp +91 85520 11297${gstin ? ' · GSTIN ' + esc(gstin) : ''}</div></div>
+        <div style="text-align:right"><b style="font-size:18px">${inv?.doc_type === 'bill_of_supply' ? 'BILL OF SUPPLY' : 'TAX INVOICE'}</b><div>No. <b>${esc(inv?.invoice_no || '')}</b></div><div>Date ${esc(s.sale_date)}</div></div>
+      </div>
+      <p><b>Bill to:</b> ${esc(cust ? cust.name : (s.customer_name || 'Walk-in customer'))}${cust ? ' · ' + esc([cust.village, cust.mobile].filter(Boolean).join(' · ')) : ''}${cust?.gstin ? ' · GSTIN ' + esc(cust.gstin) : ''}</p>
+      <div class="scroll"><table><thead><tr><th>#</th><th>Item</th><th>HSN</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Disc</th><th class="n">Taxable</th><th class="n">GST</th><th class="n">Amount</th></tr></thead>
+      <tbody>${(items || []).map((i) => `<tr><td>${i.line_no}</td><td>${esc(i.product_name)}</td><td>${esc(i.hsn_code || '')}</td><td class="n">${Number(i.qty)} ${esc(i.unit)}</td><td class="n">${inr(i.unit_price, 2)}</td><td class="n">${inr(i.discount_amount, 2)}</td><td class="n">${inr(i.taxable_value, 2)}</td><td class="n">${Number(i.gst_rate)}%</td><td class="n">${inr(i.line_total, 2)}</td></tr>`).join('')}</tbody></table></div>
+      <div style="margin-left:auto;max-width:320px;margin-top:12px" class="totals">
+        <div><span>Taxable value</span><span>${inr(s.taxable_total, 2)}</span></div>
+        ${s.is_interstate ? `<div><span>IGST</span><span>${inr(s.igst_total, 2)}</span></div>` : `<div><span>CGST</span><span>${inr(s.cgst_total, 2)}</span></div><div><span>SGST</span><span>${inr(s.sgst_total, 2)}</span></div>`}
+        <div><span>Round off</span><span>${inr(s.round_off, 2)}</span></div>
+        <div style="font-size:20px;font-weight:800"><span>Total</span><span>${inr(s.grand_total)}</span></div>
+        ${(pays || []).filter((p) => !p.is_reversed).map((p) => `<div><span>Paid · ${esc(p.method.replace('_', ' '))}</span><span>${inr(p.amount)}</span></div>`).join('')}
+        ${Number(s.credit_amount) ? `<div style="font-weight:700"><span>Balance on credit</span><span>${inr(s.credit_amount)}</span></div>` : ''}
+      </div>
+      <p class="small" style="margin-top:20px">Thank you! Please read the product label before use. · नाते आपले विश्वासाचे..</p>
+    </div></div>`;
+  $('#pr').onclick = () => window.print();
+};
+
+// ================= bills list =================
+VIEWS.bills = async (app) => {
+  const { data, error } = await sb.from('sales').select('id,sale_date,customer_name,grand_total,paid_amount,credit_amount,status,created_at,invoices(invoice_no,doc_type)').order('created_at', { ascending: false }).limit(100);
+  if (error) throw error;
+  app.innerHTML = `<div class="wrap stack"><div class="row between"><h1 style="font-size:28px">Bills</h1><a class="btn" href="#billing">+ New bill</a></div>
+    <div class="card scroll" style="padding:0"><table><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th class="n">Total</th><th class="n">Credit</th><th>Status</th><th></th></tr></thead><tbody>
+    ${(data || []).length ? data.map((s) => { const inv = (s.invoices || []).find((i) => i.doc_type !== 'credit_note'); return `<tr><td><a href="#invoice/${s.id}">${esc(inv?.invoice_no || '—')}</a></td><td>${esc(s.sale_date)}</td><td>${esc(s.customer_name || 'Walk-in')}</td><td class="n">${inr(s.grand_total)}</td><td class="n">${Number(s.credit_amount) ? inr(s.credit_amount) : '—'}</td>
+      <td>${s.status === 'cancelled' ? '<span class="tag bad">Cancelled</span>' : '<span class="tag ok">Done</span>'}</td>
+      <td>${s.status === 'completed' && can('billing.cancel') ? `<button class="btn danger sm" type="button" data-c="${s.id}">Cancel</button>` : ''}</td></tr>`; }).join('') : '<tr><td colspan="7" class="empty">No bills yet.</td></tr>'}
+    </tbody></table></div></div>`;
+  app.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => {
+    const dlg = $('#dlg');
+    dlg.innerHTML = `<form method="dialog" class="stack" id="cf"><h2>Cancel this bill?</h2><p class="muted" style="margin:0">Stock goes back and any payment is marked refunded. The invoice number stays in records.</p>
+      <label class="f">Reason<input id="creason" required></label><div id="cmsg"></div>
+      <div class="row"><button class="btn danger" type="submit">Cancel bill</button><button class="btn line" type="button" id="cx">Keep bill</button></div></form>`;
+    dlg.showModal();
+    $('#cx').onclick = () => dlg.close();
+    $('#cf').onsubmit = async (e) => {
+      e.preventDefault();
+      const { error: er } = await sb.rpc('cancel_sale', { p_sale_id: b.dataset.c, p_reason: $('#creason').value.trim() });
+      if (er) { $('#cmsg').innerHTML = msg('err', friendly(er)); return; }
+      dlg.close(); S.products = []; route_();
+    };
+  });
+};
+
+// ================= products =================
+VIEWS.products = async (app) => {
+  await loadProducts();
+  const manage = can('products.manage');
+  app.innerHTML = `<div class="wrap stack"><div class="row between"><h1 style="font-size:28px">Products (${S.products.length})</h1>
+    ${manage ? '<button class="btn" type="button" id="addP">+ Add product</button>' : ''}</div>
+    <label class="search" style="max-width:none;border:1px solid var(--line)"><input id="fq" placeholder="Filter products…" aria-label="Filter products"></label>
+    <div class="card scroll" style="padding:0"><table><thead><tr><th>Product</th><th>Category</th><th class="n">Price</th><th class="n">GST</th><th class="n">Stock</th><th></th></tr></thead><tbody id="ptb"></tbody></table></div></div>`;
+  const draw = (q = '') => {
+    const list = S.products.filter((p) => !q || (p.name + ' ' + (p.name_mr || '') + ' ' + (p.manufacturer || '')).toLowerCase().includes(q));
+    $('#ptb').innerHTML = list.length ? list.map((p) => {
+      const cat = S.cats.find((c) => c.id === p.category_id);
+      const st = p.stock <= 0 ? 'out' : p.stock <= Number(p.low_stock_threshold) ? 'low' : 'ok';
+      return `<tr><td><b>${esc(p.name)}</b>${p.name_mr ? `<div class="small muted">${esc(p.name_mr)}</div>` : ''}<div class="small muted">${esc([p.manufacturer, p.pack_size].filter(Boolean).join(' · '))}</div></td>
+        <td>${esc(cat ? cat.name_en : '')}</td><td class="n">${inr(p.selling_price, 2)}</td><td class="n">${Number(p.gst_rate)}%</td>
+        <td class="n"><span class="tag ${st}">${p.stock} ${esc(p.unit)}</span></td>
+        <td style="white-space:nowrap">${manage ? `<button class="btn line sm" type="button" data-e="${p.id}">Edit</button> ` : ''}${can('stock.adjust') ? `<button class="btn sm" type="button" data-s="${p.id}">+ Stock</button>` : ''}</td></tr>`;
+    }).join('') : `<tr><td colspan="6" class="empty">No products yet.${manage ? ' Click “Add product” to start.' : ''}</td></tr>`;
+    $('#ptb').querySelectorAll('[data-e]').forEach((b) => b.onclick = () => productForm(S.products.find((p) => p.id === b.dataset.e)));
+    $('#ptb').querySelectorAll('[data-s]').forEach((b) => b.onclick = () => stockForm(S.products.find((p) => p.id === b.dataset.s)));
+  };
+  draw();
+  $('#fq').oninput = (e) => draw(e.target.value.trim().toLowerCase());
+  if (manage) $('#addP').onclick = () => productForm(null);
+};
+function productForm(p) {
+  const dlg = $('#dlg'); const v = (k, d = '') => esc(p ? (p[k] ?? d) : d);
+  dlg.innerHTML = `<form class="stack" id="pf"><h2>${p ? 'Edit product' : 'Add product'}</h2>
+    <div class="form">
+      <label class="f">Name (English)<input id="f_name" required value="${v('name')}"></label>
+      <label class="f">Name (Marathi)<input id="f_name_mr" value="${v('name_mr')}"></label>
+      <label class="f">Category<select id="f_cat" required>${S.cats.map((c) => `<option value="${c.id}" ${p && p.category_id === c.id ? 'selected' : ''}>${esc(c.name_en)} · ${esc(c.name_mr)}</option>`).join('')}</select></label>
+      <label class="f">Company<input id="f_mfr" value="${v('manufacturer')}"></label>
+      <label class="f">Unit<select id="f_unit">${['nos', 'bag', 'kg', 'g', 'l', 'ml', 'packet', 'bottle', 'box'].map((u) => `<option ${p && p.unit === u ? 'selected' : ''}>${u}</option>`).join('')}</select></label>
+      <label class="f">Pack size<input id="f_pack" placeholder="e.g. 50 kg, 1 L" value="${v('pack_size')}"></label>
+      <label class="f">Selling price ₹<input id="f_price" type="number" min="0" step="0.01" required value="${v('selling_price')}"></label>
+      <label class="f">MRP ₹<input id="f_mrp" type="number" min="0" step="0.01" value="${v('mrp')}"></label>
+      <label class="f">Discount %<input id="f_disc" type="number" min="0" max="100" step="0.01" value="${v('discount_percent', 0)}"></label>
+      <label class="f">GST %<select id="f_gst">${[0, 5, 12, 18, 28].map((g) => `<option ${p && Number(p.gst_rate) === g ? 'selected' : ''}>${g}</option>`).join('')}</select></label>
+      <label class="f">HSN code<input id="f_hsn" value="${v('hsn_code')}"></label>
+      <label class="f">Barcode<input id="f_bar" value="${v('barcode')}"></label>
+      <label class="f">Low-stock alert at<input id="f_thr" type="number" min="0" step="any" value="${v('low_stock_threshold', 5)}"></label>
+    </div>
+    <label class="f" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="f_incl" ${!p || p.price_includes_tax ? 'checked' : ''}> Price includes GST</label>
+    <label class="f" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="f_pub" ${!p || p.is_published ? 'checked' : ''}> Show to farmers on the shop page</label>
+    <label class="f">Description<textarea id="f_desc" rows="2">${v('description')}</textarea></label>
+    <div id="pmsg"></div>
+    <div class="row"><button class="btn" type="submit">Save</button><button class="btn line" type="button" id="px">Close</button></div></form>`;
+  dlg.showModal();
+  $('#px').onclick = () => dlg.close();
+  $('#pf').onsubmit = async (e) => {
+    e.preventDefault();
+    const num = (id) => { const x = $(id).value; return x === '' ? null : Number(x); };
+    const row = { name: $('#f_name').value.trim(), name_mr: $('#f_name_mr').value.trim() || null, category_id: Number($('#f_cat').value),
+      manufacturer: $('#f_mfr').value.trim() || null, unit: $('#f_unit').value, pack_size: $('#f_pack').value.trim() || null,
+      selling_price: num('#f_price'), mrp: num('#f_mrp'), discount_percent: num('#f_disc') || 0, gst_rate: Number($('#f_gst').value),
+      hsn_code: $('#f_hsn').value.trim() || null, barcode: $('#f_bar').value.trim() || null, low_stock_threshold: num('#f_thr') ?? 5,
+      price_includes_tax: $('#f_incl').checked, is_published: $('#f_pub').checked, description: $('#f_desc').value.trim() || null };
+    const q = p ? sb.from('products').update(row).eq('id', p.id) : sb.from('products').insert({ ...row, created_by: S.user.id });
+    const { error } = await q;
+    if (error) { $('#pmsg').innerHTML = msg('err', /barcode/.test(error.message) ? 'This barcode is already used.' : friendly(error)); return; }
+    dlg.close(); S.products = []; route_();
+  };
+}
+function stockForm(p) {
+  const dlg = $('#dlg');
+  dlg.innerHTML = `<form class="stack" id="sf"><h2>Add stock · ${esc(p.name)}</h2>
+    <p class="muted small" style="margin:0">For opening stock or a new batch. Supplier bills will come in the Purchases section.</p>
+    <div class="form">
+      <label class="f">Batch no.<input id="s_batch" required></label>
+      <label class="f">Quantity (${esc(p.unit)})<input id="s_qty" type="number" min="0.001" step="any" required></label>
+      <label class="f">Purchase rate ₹ / ${esc(p.unit)} (excl. GST)<input id="s_rate" type="number" min="0" step="0.01" required></label>
+      <label class="f">Expiry date<input id="s_exp" type="date"></label>
+    </div><div id="smsg"></div>
+    <div class="row"><button class="btn" type="submit">Add stock</button><button class="btn line" type="button" id="sx">Close</button></div></form>`;
+  dlg.showModal();
+  $('#sx').onclick = () => dlg.close();
+  $('#sf').onsubmit = async (e) => {
+    e.preventDefault();
+    const { error } = await sb.rpc('add_opening_stock', { p_product_id: p.id, p_batch_no: $('#s_batch').value.trim(), p_qty: Number($('#s_qty').value),
+      p_purchase_rate: Number($('#s_rate').value), p_expiry: $('#s_exp').value || null, p_mfg: null });
+    if (error) { $('#smsg').innerHTML = msg('err', /duplicate key/.test(error.message) ? 'This batch number already exists for this product.' : friendly(error)); return; }
+    dlg.close(); S.products = []; route_();
+  };
+}
+
+// ================= customers =================
+VIEWS.customers = async (app) => {
+  app.innerHTML = `<div class="wrap stack"><div class="row between"><h1 style="font-size:28px">Farmers</h1>
+    ${can('customers.create') ? '<button class="btn" type="button" id="addC">+ Add farmer</button>' : ''}</div>
+    <label class="search" style="max-width:none;border:1px solid var(--line)"><input id="cq2" placeholder="Search name, village or mobile…" aria-label="Search farmers"></label>
+    <div class="card scroll" style="padding:0"><table><thead><tr><th>Farmer</th><th>Village</th><th>Mobile</th><th class="n">Dues</th><th class="n">Limit</th><th></th></tr></thead><tbody id="ctb"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div></div>`;
+  const load = async (q = '') => {
+    let qb = sb.from('customer_balances').select('customer_id,name,village,mobile,credit_limit,outstanding').order('name').limit(200);
+    if (q) { const like = `%${q.replace(/[%_,()]/g, '')}%`; qb = qb.or(`name.ilike.${like},village.ilike.${like},mobile.ilike.${like}`); }
+    const { data, error } = await qb; if (error) throw error;
+    $('#ctb').innerHTML = (data || []).length ? data.map((r) => `<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.village || '')}</td><td>${esc(r.mobile || '')}</td>
+      <td class="n" style="${Number(r.outstanding) > 0 ? 'color:var(--warn);font-weight:700' : ''}">${inr(r.outstanding)}</td><td class="n">${inr(r.credit_limit)}</td>
+      <td style="white-space:nowrap">${can('payments.collect') ? `<button class="btn sm" type="button" data-pay="${r.customer_id}" data-n="${esc(r.name)}" data-o="${r.outstanding}">Receive payment</button>` : ''}</td></tr>`).join('')
+      : '<tr><td colspan="6" class="empty">No farmers yet.</td></tr>';
+    $('#ctb').querySelectorAll('[data-pay]').forEach((b) => b.onclick = () => payForm(b.dataset.pay, b.dataset.n, Number(b.dataset.o)));
+  };
+  await load();
+  let tm; $('#cq2').oninput = (e) => { clearTimeout(tm); tm = setTimeout(() => load(e.target.value.trim()), 250); };
+  if (can('customers.create')) $('#addC').onclick = () => customerForm();
+};
+function customerForm() {
+  const dlg = $('#dlg'); const limitOk = can('customers.credit_limit');
+  dlg.innerHTML = `<form class="stack" id="cfm"><h2>Add farmer</h2><div class="form">
+    <label class="f">Name<input id="c_name" required></label>
+    <label class="f">Mobile (10 digits)<input id="c_mob" inputmode="numeric" pattern="[6-9][0-9]{9}"></label>
+    <label class="f">WhatsApp (if different)<input id="c_wa" inputmode="numeric" pattern="[6-9][0-9]{9}"></label>
+    <label class="f">Village<input id="c_vil"></label>
+    <label class="f">Land (acres)<input id="c_land" type="number" min="0" step="0.01"></label>
+    ${limitOk ? '<label class="f">Credit limit ₹<input id="c_lim" type="number" min="0" step="1" value="0"></label>' : ''}
+    </div>
+    <label class="f" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="c_opt"> Farmer agrees to get bills and reminders on WhatsApp</label>
+    <div id="cmsg2"></div><div class="row"><button class="btn" type="submit">Save</button><button class="btn line" type="button" id="cx2">Close</button></div></form>`;
+  dlg.showModal();
+  $('#cx2').onclick = () => dlg.close();
+  $('#cfm').onsubmit = async (e) => {
+    e.preventDefault();
+    const mob = $('#c_mob').value.trim() || null, wa = $('#c_wa').value.trim() || mob;
+    const row = { name: $('#c_name').value.trim(), mobile: mob, whatsapp: wa, village: $('#c_vil').value.trim() || null,
+      land_area_acres: $('#c_land').value ? Number($('#c_land').value) : null, whatsapp_opt_in: $('#c_opt').checked,
+      whatsapp_opt_in_at: $('#c_opt').checked ? new Date().toISOString() : null, client_txn_id: uuid() };
+    if (limitOk) row.credit_limit = Number($('#c_lim').value) || 0;
+    const { error } = await sb.from('customers').insert(row);
+    if (error) { $('#cmsg2').innerHTML = msg('err', friendly(error)); return; }
+    dlg.close(); route_();
+  };
+}
+function payForm(cid, name, due) {
+  const dlg = $('#dlg'); const txn = uuid();
+  dlg.innerHTML = `<form class="stack" id="pyf"><h2>Payment from ${esc(name)}</h2><p style="margin:0">Current dues <b>${inr(due)}</b></p>
+    <div class="form"><label class="f">Amount ₹<input id="y_amt" type="number" min="1" step="any" required value="${due > 0 ? due : ''}"></label>
+    <label class="f">Method<select id="y_m"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank transfer</option><option value="cheque">Cheque</option></select></label>
+    <label class="f">Reference (UPI / cheque no.)<input id="y_ref"></label></div>
+    <div id="ymsg"></div><div class="row"><button class="btn" type="submit">Save payment</button><button class="btn line" type="button" id="yx">Close</button></div></form>`;
+  dlg.showModal();
+  $('#yx').onclick = () => dlg.close();
+  $('#pyf').onsubmit = async (e) => {
+    e.preventDefault();
+    const { data, error } = await sb.rpc('record_customer_payment', { p: { client_txn_id: txn, customer_id: cid, method: $('#y_m').value, amount: Number($('#y_amt').value), reference: $('#y_ref').value.trim() || null, device_id: store.get('ksk.device', null) } });
+    if (error) { $('#ymsg').innerHTML = msg('err', friendly(error)); return; }
+    $('#ymsg').innerHTML = msg('ok', `Saved. Dues now ${inr(data.outstanding)}.`);
+    setTimeout(() => { dlg.close(); route_(); }, 900);
+  };
+}
+
+// ================= settings (owner) =================
+VIEWS.settings = async (app) => {
+  if (S.role !== 'owner') { location.hash = '#dashboard'; return; }
+  const { data: devices } = await sb.from('devices').select('id,code,name,platform,is_active,last_seen_at').order('code');
+  app.innerHTML = `<div class="wrap stack"><h1 style="font-size:28px">Settings</h1>
+    <section class="card stack"><h2 style="font-size:20px">Billing counters (devices)</h2>
+      <p class="muted small" style="margin:0">Each PC or phone that makes bills gets a short code. It appears in invoice numbers, e.g. <b>M/2627/00001</b>.</p>
+      <div class="scroll"><table><thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Last used</th></tr></thead><tbody>
+      ${(devices || []).map((d) => `<tr><td><b>${esc(d.code)}</b></td><td>${esc(d.name)}</td><td>${esc(d.platform)}</td><td>${d.last_seen_at ? esc(new Date(d.last_seen_at).toLocaleString('en-IN')) : '—'}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">No counters yet.</td></tr>'}
+      </tbody></table></div>
+      <form class="row" id="df"><label class="f">Code<input id="d_code" required maxlength="6" pattern="[A-Za-z0-9]{1,6}" placeholder="M" style="width:90px"></label>
+        <label class="f" style="flex:1 1 200px">Name<input id="d_name" required placeholder="Counter PC"></label>
+        <label class="f">Type<select id="d_pl"><option value="windows">Windows PC</option><option value="android">Android phone</option><option value="web">Browser</option></select></label>
+        <button class="btn" type="submit" style="align-self:flex-end">Add counter</button></form><div id="dmsg"></div>
+    </section>
+    <section class="card stack"><h2 style="font-size:20px">Staff accounts</h2>
+      <form class="form" id="stf">
+        <label class="f">Full name<input id="st_name" required></label>
+        <label class="f">Email (login)<input id="st_email" type="email" required></label>
+        <label class="f">Password (8+ letters & numbers)<input id="st_pass" type="text" minlength="8" required></label>
+        <label class="f">Role<select id="st_role"><option value="cashier">Cashier / Billing</option><option value="store_keeper">Store keeper</option><option value="manager">Manager</option></select></label>
+        <button class="btn" type="submit" style="align-self:flex-end">Create staff login</button>
+      </form><div id="stmsg"></div>
+    </section></div>`;
+  $('#df').onsubmit = async (e) => {
+    e.preventDefault();
+    const { error } = await sb.from('devices').insert({ code: $('#d_code').value.trim().toUpperCase(), name: $('#d_name').value.trim(), platform: $('#d_pl').value, registered_by: S.user.id });
+    if (error) { $('#dmsg').innerHTML = msg('err', /duplicate/.test(error.message) ? 'That code is already used.' : friendly(error)); return; }
+    route_();
+  };
+  $('#stf').onsubmit = async (e) => {
+    e.preventDefault();
+    const { data, error } = await sb.functions.invoke('admin-staff', { body: { action: 'create', full_name: $('#st_name').value.trim(), email: $('#st_email').value.trim(), password: $('#st_pass').value, role_code: $('#st_role').value } });
+    if (error || data?.error) { let m = data?.error || error.message; try { const j = await error.context.json(); m = j.error || m; } catch {} $('#stmsg').innerHTML = msg('err', m); return; }
+    $('#stmsg').innerHTML = msg('ok', 'Staff login created. Give them the email and password.'); $('#stf').reset();
+  };
+};
+
+// ================= boot =================
+(async () => {
+  setNet();
+  try { await loadPublic(); } catch {}
+  await loadMe();
+  sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { S.user = null; S.role = null; S.perms = []; } });
+  route_();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+}
+</script>
+<footer class="foot wrap noprint">Shambhuraj Krushi Seva Kendra · Girvi, Maharashtra · WhatsApp +91 85520 11297</footer>
+</body>
+</html>

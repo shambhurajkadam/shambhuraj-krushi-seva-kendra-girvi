@@ -1,0 +1,14 @@
+{
+  "name": "शंभुराज कृषीसेवा केंद्र",
+  "short_name": "शंभुराज कृषी",
+  "description": "Shambhuraj Krushi Seva Kendra, Girvi — shop, billing and stock",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F7F1",
+  "theme_color": "#004B16",
+  "lang": "mr",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
