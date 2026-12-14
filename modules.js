@@ -305,6 +305,124 @@ VIEWS.batches = async (app) => {
 };
 
 // =====================================================================
+// UPDATE STOCK (owner + staff with stock.adjust)
+// =====================================================================
+VIEWS.stockupdate = async (app) => {
+  if (!can('stock.adjust')) return denied(app);
+  const pid = location.hash.split('/')[1];
+  await K.loadProducts();
+  const draw = (q = '') => {
+    const ql = q.trim().toLowerCase();
+    const list = S.products.filter((p) => !ql || [p.name, p.name_mr, p.manufacturer, p.barcode].some((x) => x && String(x).toLowerCase().includes(ql)));
+    $('#sul').innerHTML = list.length ? list.map((p) => {
+      const stt = p.stock <= 0 ? 'out' : p.stock <= Number(p.low_stock_threshold) ? 'low' : 'ok';
+      return `<tr><td><b>${esc(p.name)}</b><div class="small muted">${esc([p.pack_size, p.manufacturer].filter(Boolean).join(' · '))}</div></td>
+        <td class="n"><span class="tag ${stt}">${p.stock} ${esc(p.unit)}</span></td>
+        <td style="white-space:nowrap"><button class="btn sm" type="button" data-u="${p.id}">Update</button></td></tr>`;
+    }).join('') : '<tr><td colspan="3" class="empty">No product found.</td></tr>';
+    $('#sul').querySelectorAll('[data-u]').forEach((b) => b.onclick = () => openStock(b.dataset.u));
+  };
+  app.innerHTML = `<div class="wrap stack">${head('Update stock', can('stock.view') ? '<a class="btn line sm" href="#products">All products</a>' : '')}
+    <p class="muted" style="margin:0">Add new stock, remove damaged or expired stock, or correct the count after checking the shelf. Every change is saved in the stock history with your name.</p>
+    <input id="suq" type="search" placeholder="Search product name, company or barcode" style="max-width:480px">
+    <div class="card scroll" style="padding:0"><table><thead><tr><th>Product</th><th class="n">In stock</th><th></th></tr></thead><tbody id="sul"></tbody></table></div></div>`;
+  $('#suq').oninput = (e) => draw(e.target.value);
+  draw();
+  if (pid && S.products.some((p) => p.id === pid)) openStock(pid);
+};
+
+async function openStock(pid) {
+  const p = S.products.find((x) => x.id === pid); if (!p) return;
+  const dlg = $('#dlg');
+  dlg.innerHTML = `<div class="stack"><h2>${esc(p.name)}</h2><p class="muted" style="margin:0">Loading batches…</p></div>`;
+  if (!dlg.open) dlg.showModal();
+  const { data: bs, error } = await sb.from('product_batches').select('id,batch_no,expiry_date,mfg_date,purchase_rate,qty_on_hand').eq('product_id', pid).order('expiry_date', { ascending: true, nullsFirst: false });
+  if (error) { dlg.innerHTML = `<div class="stack">${msg('err', friendly(error))}<button class="btn line" type="button" onclick="this.closest('dialog').close()">Close</button></div>`; return; }
+  const batches = bs || [];
+  const bopt = (withNew) => batches.map((b) => `<option value="${b.id}">${esc(b.batch_no)} — ${Number(b.qty_on_hand)} ${esc(p.unit)}${b.expiry_date ? ' · exp ' + esc(fmtDate(b.expiry_date)) : ''}</option>`).join('') + (withNew ? '<option value="__new">+ New batch</option>' : '');
+  let mode = 'add';
+  const body = () => {
+    if (mode === 'add') return `
+      <label class="f">Batch<select id="su_b">${bopt(true)}</select></label>
+      <div id="su_new" class="form"${batches.length ? ' hidden' : ''}>
+        <label class="f">New batch no.<input id="su_bn" placeholder="as printed on the pack"></label>
+        <label class="f">Purchase rate ₹ / unit (excl. GST)<input id="su_rate" type="number" min="0" step="0.01"></label>
+        <label class="f">Mfg date<input id="su_mfg" type="date"></label>
+        <label class="f">Expiry date<input id="su_exp" type="date"></label>
+      </div>
+      <label class="f">Quantity to add (${esc(p.unit)})<input id="su_q" type="number" min="0" step="any" required></label>
+      <label class="f">Note<input id="su_r" placeholder="e.g. received from supplier" value="Stock received"></label>`;
+    if (!batches.length) return `<p class="muted" style="margin:0">This product has no batches yet. Use “Add stock” first.</p>`;
+    if (mode === 'remove') return `
+      <label class="f">Batch<select id="su_b">${bopt(false)}</select></label>
+      <label class="f">Why?<select id="su_t"><option value="damaged">Damaged</option><option value="expired">Expired</option></select></label>
+      <label class="f">Quantity to remove (${esc(p.unit)})<input id="su_q" type="number" min="0" step="any" required></label>
+      <label class="f">Reason<input id="su_r" required placeholder="e.g. bag torn, leaking bottle"></label>`;
+    return `
+      <label class="f">Batch<select id="su_b">${bopt(false)}</select></label>
+      <p class="small muted" style="margin:0" id="su_cur"></p>
+      <label class="f">Actual count on the shelf (${esc(p.unit)})<input id="su_q" type="number" min="0" step="any" required></label>
+      <label class="f">Reason<input id="su_r" required value="Physical count"></label>`;
+  };
+  const render = () => {
+    dlg.innerHTML = `<form class="stack" id="suf"><h2>${esc(p.name)}</h2>
+      <p class="muted" style="margin:0">Now in stock: <b>${p.stock} ${esc(p.unit)}</b> in ${batches.length} batch${batches.length === 1 ? '' : 'es'}</p>
+      <div class="tabs">${[['add', 'Add stock'], ['remove', 'Remove'], ['count', 'Correct count']].map(([k, l]) => `<button type="button" data-m="${k}" class="${mode === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      ${body()}<div id="sum"></div>
+      <div class="row"><button class="btn" type="submit"${mode !== 'add' && !batches.length ? ' disabled' : ''}>Save</button><button class="btn line" type="button" id="sux">Close</button></div></form>`;
+    dlg.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => { mode = b.dataset.m; render(); });
+    $('#sux').onclick = () => dlg.close();
+    const sel = $('#su_b');
+    const sync = () => {
+      if (mode === 'add') $('#su_new').hidden = sel && sel.value !== '__new';
+      if (mode === 'count' && sel) { const b = batches.find((x) => x.id === sel.value); $('#su_cur').textContent = b ? `System shows ${Number(b.qty_on_hand)} ${p.unit} in batch ${b.batch_no}.` : ''; }
+    };
+    if (sel) { sel.onchange = sync; sync(); }
+    $('#suf').onsubmit = save;
+  };
+  const save = async (e) => {
+    e.preventDefault();
+    const err = (t) => { $('#sum').innerHTML = msg('err', t); };
+    const q = Number($('#su_q') && $('#su_q').value);
+    const reason = ($('#su_r') && $('#su_r').value.trim()) || '';
+    const sel = $('#su_b'); const bid = sel ? sel.value : '__new';
+    let call;
+    if (mode === 'add') {
+      if (!(q > 0)) return err('Enter the quantity to add.');
+      if (bid === '__new' || !batches.length) {
+        const bn = $('#su_bn').value.trim(), rate = $('#su_rate').value, mfg = $('#su_mfg').value || null, exp = $('#su_exp').value || null;
+        if (!bn) return err('Enter the batch number.');
+        if (rate === '') return err('Enter the purchase rate.');
+        if (mfg && exp && exp < mfg) return err('Expiry date is before the manufacturing date.');
+        if (batches.some((b) => b.batch_no.toLowerCase() === bn.toLowerCase())) return err('Batch ' + bn + ' already exists — pick it from the list instead.');
+        call = sb.rpc('add_opening_stock', { p_product_id: p.id, p_batch_no: bn, p_qty: q, p_purchase_rate: Number(rate), p_expiry: exp, p_mfg: mfg });
+      } else {
+        call = sb.rpc('adjust_stock', { p_batch_id: bid, p_qty: q, p_type: 'adjustment', p_reason: reason || 'Stock received' });
+      }
+    } else if (mode === 'remove') {
+      const b = batches.find((x) => x.id === bid);
+      if (!(q > 0)) return err('Enter the quantity to remove.');
+      if (b && q > Number(b.qty_on_hand)) return err(`Batch ${b.batch_no} has only ${Number(b.qty_on_hand)} ${p.unit}.`);
+      if (!reason) return err('Enter a reason.');
+      call = sb.rpc('adjust_stock', { p_batch_id: bid, p_qty: q, p_type: $('#su_t').value, p_reason: reason });
+    } else {
+      const b = batches.find((x) => x.id === bid);
+      if ($('#su_q').value === '' || q < 0) return err('Enter the actual count.');
+      const delta = Math.round((q - Number(b.qty_on_hand)) * 1000) / 1000;
+      if (delta === 0) return err('The count already matches — nothing to change.');
+      if (!reason) return err('Enter a reason.');
+      call = sb.rpc('adjust_stock', { p_batch_id: bid, p_qty: delta, p_type: 'adjustment', p_reason: reason });
+    }
+    const btn = $('#suf button[type=submit]'); btn.disabled = true; btn.textContent = 'Saving…';
+    const { error: er } = await call;
+    if (er) { btn.disabled = false; btn.textContent = 'Save'; return err(/duplicate|unique/i.test(er.message) ? 'This batch number already exists for this product.' : friendly(er)); }
+    dlg.close(); S.products = [];
+    if (location.hash.startsWith('#stockupdate/')) location.hash = '#stockupdate'; else route_();
+  };
+  render();
+}
+
+// =====================================================================
 // FARMER LEDGER
 // =====================================================================
 VIEWS.ledger = async (app) => {
@@ -680,6 +798,7 @@ VIEWS.account = async (app) => {
       <label class="f">New password (8+ characters)<input id="np1" type="password" minlength="8" autocomplete="new-password" required></label>
       <label class="f">Type it again<input id="np2" type="password" minlength="8" autocomplete="new-password" required></label>
       <div id="cpm"></div><button class="btn" type="submit">Change password</button></form>
+    ${can('stock.adjust') ? '<a class="btn line" href="#stockupdate">Update stock</a>' : ''}
     <p class="small muted" style="margin:0">This device: ${pendingCount() ? pendingCount() + ' item(s) waiting to sync. ' : 'everything synced. '}<a href="#sync">Sync status</a></p>
   </div></div>`;
   $('#cpw').onsubmit = async (e) => {

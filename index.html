@@ -248,6 +248,7 @@ function renderNav(route) {
     links.push(['dashboard', 'Dashboard'], ['billing', 'New bill']);
     if (can('sales.view_all') || can('billing.create')) links.push(['bills', 'Bills']);
     if (can('products.manage') || can('stock.view')) links.push(['products', 'Stock']);
+    if (can('stock.adjust')) links.push(['stockupdate', 'Update stock']);
     if (can('customers.view')) links.push(['customers', 'Farmers']);
     if (can('enquiries.manage')) links.push(['chats', 'Chats']);
     if (can('purchases.view')) links.push(['purchases', 'Purchases']);
@@ -277,7 +278,7 @@ addEventListener('online', setNet); addEventListener('offline', setNet);
 const VIEWS = {};
 async function route_() {
   const route = (location.hash.replace('#', '') || (isStaff() ? 'dashboard' : 'home')).split('/')[0];
-  const staffOnly = ['dashboard', 'billing', 'bills', 'products', 'customers', 'settings', 'invoice', 'purchases', 'suppliers', 'expenses', 'reports', 'offers', 'staff', 'sync', 'queued', 'account', 'ledger', 'sledger', 'batches', 'newpurchase', 'chats'];
+  const staffOnly = ['dashboard', 'billing', 'bills', 'products', 'customers', 'settings', 'invoice', 'purchases', 'suppliers', 'expenses', 'reports', 'offers', 'staff', 'sync', 'queued', 'account', 'ledger', 'sledger', 'batches', 'newpurchase', 'chats', 'stockupdate'];
   renderNav(route);
   const app = $('#app');
   if (staffOnly.includes(route) && !isStaff()) { location.hash = S.user ? '#home' : '#login'; return; }
@@ -702,7 +703,7 @@ VIEWS.products = async (app) => {
       return `<tr><td><div class="row" style="gap:10px;flex-wrap:nowrap"><span style="width:44px;height:44px;border-radius:8px;background:var(--soft);overflow:hidden;flex:none;display:grid;place-items:center">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">` : ''}</span><div><b>${esc(p.name)}</b>${p.name_mr ? `<div class="small muted">${esc(p.name_mr)}</div>` : ''}<div class="small muted">${esc([p.manufacturer, p.pack_size].filter(Boolean).join(' · '))}</div></div></div></td>
         <td>${esc(cat ? cat.name_en : '')}</td><td class="n">${inr(p.selling_price, 2)}</td><td class="n">${Number(p.gst_rate)}%</td>
         <td class="n"><span class="tag ${st}">${p.stock} ${esc(p.unit)}</span></td>
-        <td style="white-space:nowrap">${manage ? `<button class="btn line sm" type="button" data-e="${p.id}">Edit</button> ` : ''}${can('stock.adjust') ? `<button class="btn sm" type="button" data-s="${p.id}">+ Stock</button> ` : ''}${can('stock.view') ? `<a class="btn line sm" href="#batches/${p.id}">Batches</a>` : ''}</td></tr>`;
+        <td style="white-space:nowrap">${manage ? `<button class="btn line sm" type="button" data-e="${p.id}">Edit</button> ` : ''}${can('stock.adjust') ? `<a class="btn sm" href="#stockupdate/${p.id}">Update stock</a> ` : ''}${can('stock.view') ? `<a class="btn line sm" href="#batches/${p.id}">Batches</a>` : ''}</td></tr>`;
     }).join('') : `<tr><td colspan="6" class="empty">No products yet.${manage ? ' Click “Add product” to start.' : ''}</td></tr>`;
     $('#ptb').querySelectorAll('[data-e]').forEach((b) => b.onclick = () => productForm(S.products.find((p) => p.id === b.dataset.e)));
     $('#ptb').querySelectorAll('[data-s]').forEach((b) => b.onclick = () => stockForm(S.products.find((p) => p.id === b.dataset.s)));
@@ -754,6 +755,15 @@ function productForm(p) {
       <label class="f">Barcode<input id="f_bar" value="${v('barcode')}"></label>
       <label class="f">Low-stock alert at<input id="f_thr" type="number" min="0" step="any" value="${v('low_stock_threshold', 5)}"></label>
     </div>
+    ${!p && can('stock.adjust') ? `<fieldset class="card stack" style="background:var(--soft);border:0;margin:0">
+      <legend style="font-weight:700;padding:0;float:left;width:100%">Batch & opening stock <span class="small muted" style="font-weight:400">(fill if you have this product in the shop now)</span></legend>
+      <div class="form">
+        <label class="f">Batch no.<input id="os_batch" placeholder="as printed on the pack"></label>
+        <label class="f">Quantity in shop<input id="os_qty" type="number" min="0" step="any" placeholder="0"></label>
+        <label class="f">Purchase rate ₹ / unit (excl. GST)<input id="os_rate" type="number" min="0" step="0.01"></label>
+        <label class="f">Mfg date<input id="os_mfg" type="date"></label>
+        <label class="f">Expiry date<input id="os_exp" type="date"></label>
+      </div></fieldset>` : ''}
     <label class="f" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="f_incl" ${!p || p.price_includes_tax ? 'checked' : ''}> Price includes GST</label>
     <label class="f" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="f_pub" ${!p || p.is_published ? 'checked' : ''}> Show to farmers on the shop page</label>
     <label class="f">Description<textarea id="f_desc" rows="2">${v('description')}</textarea></label>
@@ -761,11 +771,11 @@ function productForm(p) {
     <div class="row"><button class="btn" type="submit">Save</button><button class="btn line" type="button" id="px">Close</button></div></form>`;
   dlg.showModal();
   $('#px').onclick = () => dlg.close();
-  let photo = null;
+  let photo = null, createdId = null, stockDone = false, photoDone = false;
   $('#f_photo').onchange = async (e) => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
     try {
-      photo = await shrinkImage(f);
+      photo = await shrinkImage(f); photoDone = false;
       $('#f_prev').innerHTML = `<img src="${URL.createObjectURL(photo)}" alt="" style="width:100%;height:100%;object-fit:cover">`;
     } catch { photo = null; $('#pmsg').innerHTML = msg('err', 'Could not read this photo. Try another one (JPG or PNG).'); }
   };
@@ -777,11 +787,24 @@ function productForm(p) {
       selling_price: num('#f_price'), mrp: num('#f_mrp'), discount_percent: num('#f_disc') || 0, gst_rate: Number($('#f_gst').value),
       hsn_code: $('#f_hsn').value.trim() || null, barcode: $('#f_bar').value.trim() || null, low_stock_threshold: num('#f_thr') ?? 5,
       price_includes_tax: $('#f_incl').checked, is_published: $('#f_pub').checked, description: $('#f_desc').value.trim() || null };
+    const os = $('#os_batch') ? { batch: $('#os_batch').value.trim(), qty: Number($('#os_qty').value) || 0, rate: $('#os_rate').value, mfg: $('#os_mfg').value || null, exp: $('#os_exp').value || null } : null;
+    if (os && os.qty > 0 && !os.batch) { $('#pmsg').innerHTML = msg('err', 'Enter the batch number for the opening stock.'); return; }
+    if (os && os.qty > 0 && os.rate === '') { $('#pmsg').innerHTML = msg('err', 'Enter the purchase rate for the opening stock.'); return; }
+    if (os && os.batch && !(os.qty > 0)) { $('#pmsg').innerHTML = msg('err', 'Enter the quantity for batch ' + os.batch + '.'); return; }
+    if (os && os.mfg && os.exp && os.exp < os.mfg) { $('#pmsg').innerHTML = msg('err', 'Expiry date is before the manufacturing date.'); return; }
     const btn = $('#pf button[type=submit]'); btn.disabled = true; btn.textContent = 'Saving…';
-    const q = p ? sb.from('products').update(row).eq('id', p.id).select('id').single() : sb.from('products').insert({ ...row, created_by: S.user.id }).select('id').single();
+    const editId = p ? p.id : createdId;
+    const q = editId ? sb.from('products').update(row).eq('id', editId).select('id').single() : sb.from('products').insert({ ...row, created_by: S.user.id }).select('id').single();
     const { data: saved, error } = await q;
     if (error) { btn.disabled = false; btn.textContent = 'Save'; $('#pmsg').innerHTML = msg('err', /barcode/.test(error.message) ? 'This barcode is already used.' : friendly(error)); return; }
-    if (photo) {
+    if (!p) createdId = saved.id;
+    if (os && os.qty > 0 && !stockDone) {
+      btn.textContent = 'Adding stock…';
+      const { error: se } = await sb.rpc('add_opening_stock', { p_product_id: saved.id, p_batch_no: os.batch, p_qty: os.qty, p_purchase_rate: Number(os.rate) || 0, p_expiry: os.exp, p_mfg: os.mfg });
+      if (se) { btn.disabled = false; btn.textContent = 'Save'; $('#pmsg').innerHTML = msg('err', 'Product saved, but the stock was not added: ' + friendly(se) + ' — you can add it from Update stock.'); return; }
+      stockDone = true;
+    }
+    if (photo && !photoDone) {
       btn.textContent = 'Uploading photo…';
       const pid = saved.id, path = `${pid}/${uuid()}.jpg`;
       const up = await sb.storage.from('product-images').upload(path, photo, { contentType: 'image/jpeg', upsert: false });
@@ -789,6 +812,7 @@ function productForm(p) {
       await sb.from('product_images').update({ is_primary: false }).eq('product_id', pid).eq('is_primary', true);
       const { error: ie } = await sb.from('product_images').insert({ product_id: pid, storage_path: path, is_primary: true });
       if (ie) { btn.disabled = false; btn.textContent = 'Save'; $('#pmsg').innerHTML = msg('err', 'Product saved, but the photo could not be linked: ' + friendly(ie)); return; }
+      photoDone = true;
     }
     dlg.close(); S.products = []; route_();
   };
