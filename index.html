@@ -103,6 +103,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 dialog{border:0;border-radius:18px;padding:20px;max-width:min(520px,92vw);width:100%}
 dialog::backdrop{background:rgba(0,0,0,.4)}
 @media(max-width:600px){.payrow{grid-template-columns:100px 1fr}.hero{border-radius:0 0 20px 20px}th,td{padding:8px 6px}table{font-size:14px}}
+@media print{body.thermal .invoice{width:72mm;font-size:11px;padding:0}body.thermal .invoice h1{font-size:15px}body.thermal .invoice table{font-size:10px}body.thermal .invoice th:nth-child(3),body.thermal .invoice td:nth-child(3),body.thermal .invoice th:nth-child(6),body.thermal .invoice td:nth-child(6),body.thermal .invoice th:nth-child(7),body.thermal .invoice td:nth-child(7){display:none}body.thermal .invoice .row{display:block}body.thermal .invoice .totals{max-width:none!important}}
 @media print{.top,.noprint,.foot{display:none!important}body{background:#fff}main{padding:0}.invoice{border:0;padding:0;max-width:none}}
 </style>
 </head>
@@ -176,29 +177,36 @@ async function loadPublic() {
     sb.from('categories').select('id,slug,name_en,name_mr,sort_order').order('sort_order'),
     sb.from('settings').select('key,value')
   ]);
+  if (c.error || s.error) { const k = store.get('ksk.pub', null); if (k) { S.cats = k.cats; S.settings = k.settings; return; } }
   S.cats = c.data || [];
   S.settings = Object.fromEntries((s.data || []).map((r) => [r.key, r.value]));
+  store.set('ksk.pub', { cats: S.cats, settings: S.settings });
 }
 async function loadProducts() {
   const { data, error } = await sb.from('products')
     .select('id,category_id,name,name_mr,manufacturer,unit,pack_size,hsn_code,gst_rate,price_includes_tax,mrp,selling_price,discount_percent,barcode,low_stock_threshold,is_active,is_published,description,product_images(storage_path,is_primary),inventory(qty_on_hand,reserved_qty)')
     .is('deleted_at', null).order('name');
-  if (error) throw error;
+  if (error) { const k = store.get('ksk.products', null); if (k) { S.products = k; return; } throw error; }
   S.products = (data || []).map((p) => {
     const inv = Array.isArray(p.inventory) ? p.inventory[0] : p.inventory;
     const img = (p.product_images || []).find((i) => i.is_primary) || (p.product_images || [])[0];
     return { ...p, stock: inv ? Number(inv.qty_on_hand) - Number(inv.reserved_qty) : 0,
       img: img ? `${SUPABASE_URL}/storage/v1/object/public/product-images/${img.storage_path}` : null };
   });
+  store.set('ksk.products', S.products);
 }
 async function loadMe() {
   const { data: { session } } = await sb.auth.getSession();
   S.user = session?.user || null; S.role = null; S.perms = [];
   if (!S.user) return;
-  const { data } = await sb.rpc('my_permissions');
+  let data = null;
+  try { ({ data } = await sb.rpc('my_permissions')); } catch {}
+  if (!data) { const k = store.get('ksk.me', null); if (k && k.uid === S.user.id) { S.role = k.role; S.perms = k.perms; S.name = k.name; return; } }
   S.role = data?.role || 'customer'; S.perms = data?.permissions || [];
-  const { data: prof } = await sb.from('profiles').select('full_name').eq('id', S.user.id).maybeSingle();
+  let prof = null;
+  try { ({ data: prof } = await sb.from('profiles').select('full_name').eq('id', S.user.id).maybeSingle()); } catch {}
   S.name = prof?.full_name || S.user.email || '';
+  store.set('ksk.me', { uid: S.user.id, role: S.role, perms: S.perms, name: S.name });
 }
 
 // ================= shell =================
@@ -207,10 +215,15 @@ function renderNav(route) {
   if (isStaff()) {
     links.push(['dashboard', 'Dashboard'], ['billing', 'New bill']);
     if (can('sales.view_all') || can('billing.create')) links.push(['bills', 'Bills']);
-    if (can('products.manage') || can('stock.view')) links.push(['products', 'Products']);
+    if (can('products.manage') || can('stock.view')) links.push(['products', 'Stock']);
     if (can('customers.view')) links.push(['customers', 'Farmers']);
-    if (S.role === 'owner') links.push(['settings', 'Settings']);
-    links.push(['home', 'Shop page']);
+    if (can('purchases.view')) links.push(['purchases', 'Purchases']);
+    if (can('suppliers.view')) links.push(['suppliers', 'Suppliers']);
+    if (can('expenses.view')) links.push(['expenses', 'Expenses']);
+    if (can('reports.view')) links.push(['reports', 'Reports']);
+    if (can('announcements.manage')) links.push(['offers', 'Offers']);
+    if (S.role === 'owner') links.push(['staff', 'Staff'], ['settings', 'Settings']);
+    links.push(['sync', 'Sync'], ['account', 'Account'], ['home', 'Shop page']);
   } else {
     links.push(['home', t('products')]);
   }
@@ -219,7 +232,7 @@ function renderNav(route) {
     (S.user ? `<button type="button" id="logout">Logout</button>` : `<a href="#login" class="${route === 'login' ? 'on' : ''}">${esc(t('login'))}</a>`) +
     (!isStaff() ? `<span class="langs" role="group" aria-label="Language"><button type="button" data-lang="mr" class="${S.lang === 'mr' ? 'on' : ''}">मराठी</button><button type="button" data-lang="en" class="${S.lang === 'en' ? 'on' : ''}">EN</button></span>` : '');
   nav.querySelectorAll('[data-lang]').forEach((b) => b.onclick = () => { S.lang = b.dataset.lang; store.set('ksk.lang', S.lang); route_(); });
-  const lo = $('#logout'); if (lo) lo.onclick = async () => { await sb.auth.signOut(); S.user = null; S.role = null; S.perms = []; location.hash = '#home'; route_(); };
+  const lo = $('#logout'); if (lo) lo.onclick = async () => { store.set('ksk.me', null); await sb.auth.signOut(); S.user = null; S.role = null; S.perms = []; location.hash = '#home'; route_(); };
 }
 function setNet() {
   const el = $('#net'); S.online = navigator.onLine;
@@ -230,7 +243,7 @@ addEventListener('online', setNet); addEventListener('offline', setNet);
 const VIEWS = {};
 async function route_() {
   const route = (location.hash.replace('#', '') || (isStaff() ? 'dashboard' : 'home')).split('/')[0];
-  const staffOnly = ['dashboard', 'billing', 'bills', 'products', 'customers', 'settings', 'invoice'];
+  const staffOnly = ['dashboard', 'billing', 'bills', 'products', 'customers', 'settings', 'invoice', 'purchases', 'suppliers', 'expenses', 'reports', 'offers', 'staff', 'sync', 'queued', 'account', 'ledger', 'sledger', 'batches', 'newpurchase'];
   renderNav(route);
   const app = $('#app');
   if (staffOnly.includes(route) && !isStaff()) { location.hash = S.user ? '#home' : '#login'; return; }
@@ -276,6 +289,7 @@ VIEWS.home = async (app) => {
       ${S.cats.map((c) => `<button type="button" class="chip ${S.catSel === c.id ? 'on' : ''}" data-c="${c.id}">${esc(S.lang === 'mr' ? c.name_mr : c.name_en)}</button>`).join('')}
     </div>
     <div class="grid" id="plist"></div>
+    <div id="extras" class="info"></div>
     <div class="info">
       <div class="card stack"><h2 style="font-size:20px">${esc(t('hours'))}</h2><p style="margin:0">${esc(t('hoursTxt'))}</p></div>
       <div class="card stack"><h2 style="font-size:20px">${esc(t('contact'))}</h2>
@@ -285,6 +299,7 @@ VIEWS.home = async (app) => {
     </div>
   </div>`;
   draw();
+  if (window.KSK.afterHome) window.KSK.afterHome();
   $('#q').oninput = (e) => { S.q = e.target.value; draw(); };
   $('#chips').onclick = (e) => {
     const b = e.target.closest('[data-c]'); if (!b) return;
@@ -413,6 +428,7 @@ VIEWS.dashboard = async (app) => {
           <a class="btn" href="#billing">+ New bill</a>
         </section>
       </div>`;
+    if (window.KSK.afterDashboard) window.KSK.afterDashboard();
   };
   await draw();
 };
@@ -431,7 +447,8 @@ function calcLine(it) {
 VIEWS.billing = async (app) => {
   if (!can('billing.create')) { app.innerHTML = `<div class="wrap">${msg('warn', 'Billing is not enabled for your account.')}</div>`; return; }
   await loadProducts();
-  const { data: devices } = await sb.from('devices').select('id,code,name').eq('is_active', true).order('code');
+  let { data: devices } = await sb.from('devices').select('id,code,name').eq('is_active', true).order('code');
+  if (devices) store.set('ksk.devices', devices); else devices = store.get('ksk.devices', []);
   let dev = store.get('ksk.device', null);
   if (!devices?.find((d) => d.id === dev)) dev = devices?.[0]?.id || null;
   S.bill = store.get('ksk.bill', null) || newBill();
@@ -473,9 +490,7 @@ VIEWS.billing = async (app) => {
       clearTimeout(tm); const q = e.target.value.trim();
       if (q.length < 2) { $('#cres').innerHTML = ''; return; }
       tm = setTimeout(async () => {
-        const like = `%${q.replace(/[%_,()]/g, '')}%`;
-        const { data } = await sb.from('customer_balances').select('customer_id,name,village,mobile,credit_limit,outstanding')
-          .or(`name.ilike.${like},village.ilike.${like},mobile.ilike.${like}`).limit(8);
+        const data = await window.KSK.searchCustomers(q);
         $('#cres').innerHTML = (data || []).length ? `<div class="list-pick">${data.map((r, i) => `<button type="button" data-i="${i}"><span><b>${esc(r.name)}</b> <span class="muted small">${esc(r.village || '')}</span></span><span class="small">${esc(r.mobile || '')} · dues ${inr(r.outstanding)}</span></button>`).join('')}</div>` : '<p class="muted small" style="margin:0">No farmer found. Add them under Farmers.</p>';
         $('#cres').querySelectorAll('[data-i]').forEach((b) => b.onclick = () => {
           const r = data[Number(b.dataset.i)];
@@ -555,10 +570,13 @@ VIEWS.billing = async (app) => {
         items: S.bill.items.map((it) => ({ product_id: it.pid, qty: it.qty, unit_price: it.price, discount_amount: it.disc || 0 })),
         payments: ['cash', 'upi', 'bank_transfer'].filter((k) => Number(S.bill.pay[k]) > 0).map((k) => ({ client_txn_id: uuid(), method: k, amount: Number(S.bill.pay[k]) }))
       };
-      const { data, error } = await sb.rpc('post_sale', { p: payload });
-      if (error) { drawPay(msg('err', friendly(error))); return; }
-      S.bill = newBill(); save(); S.products = [];
-      location.hash = '#invoice/' + data.sale_id;
+      const summary = { taxable: r2(taxable), tax: r2(tax), grand, paid, credit, customer: c ? c.name : (S.bill.walkin || ''),
+        items: S.bill.items.map((it) => ({ name: it.p.name, unit: it.p.unit, qty: it.qty, price: it.price, total: calcLine(it).total })),
+        pay: { ...S.bill.pay } };
+      const res = await window.KSK.postSale(payload, summary);
+      if (res.error) { drawPay(msg('err', friendly(res.error))); return; }
+      S.bill = newBill(); save(); if (!res.queued) S.products = [];
+      location.hash = res.queued ? '#queued/' + payload.client_txn_id : '#invoice/' + res.data.sale_id;
     };
   };
   drawCust(); drawLines(); drawPay();
@@ -581,7 +599,7 @@ VIEWS.invoice = async (app) => {
   const waNum = cust?.whatsapp || cust?.mobile;
   const waText = `शंभुराज कृषीसेवा केंद्र\nBill ${inv?.invoice_no || ''} · ${s.sale_date}\nTotal ${inr(s.grand_total)} · Paid ${inr(s.paid_amount)}${Number(s.credit_amount) ? ' · Credit ' + inr(s.credit_amount) : ''}\nधन्यवाद!`;
   app.innerHTML = `<div class="wrap stack">
-    <div class="row noprint"><a class="btn line sm" href="#billing">+ Next bill</a><button class="btn sm" type="button" id="pr">Print</button>
+    <div class="row noprint"><a class="btn line sm" href="#billing">+ Next bill</a><button class="btn sm" type="button" id="pr">Print A4</button><button class="btn line sm" type="button" id="pr80">Print 80 mm</button>
       ${waNum ? `<a class="btn gold sm" target="_blank" rel="noopener" href="https://wa.me/91${esc(waNum)}?text=${encodeURIComponent(waText)}">Send on WhatsApp</a>` : ''}
       <a class="btn line sm" href="#bills">All bills</a></div>
     ${s.status === 'cancelled' ? msg('err', 'This bill is CANCELLED: ' + (s.cancel_reason || '')) : ''}
@@ -604,6 +622,7 @@ VIEWS.invoice = async (app) => {
       <p class="small" style="margin-top:20px">Thank you! Please read the product label before use. · नाते आपले विश्वासाचे..</p>
     </div></div>`;
   $('#pr').onclick = () => window.print();
+  $('#pr80').onclick = () => { document.body.classList.add('thermal'); window.print(); setTimeout(() => document.body.classList.remove('thermal'), 800); };
 };
 
 // ================= bills list =================
@@ -648,7 +667,7 @@ VIEWS.products = async (app) => {
       return `<tr><td><b>${esc(p.name)}</b>${p.name_mr ? `<div class="small muted">${esc(p.name_mr)}</div>` : ''}<div class="small muted">${esc([p.manufacturer, p.pack_size].filter(Boolean).join(' · '))}</div></td>
         <td>${esc(cat ? cat.name_en : '')}</td><td class="n">${inr(p.selling_price, 2)}</td><td class="n">${Number(p.gst_rate)}%</td>
         <td class="n"><span class="tag ${st}">${p.stock} ${esc(p.unit)}</span></td>
-        <td style="white-space:nowrap">${manage ? `<button class="btn line sm" type="button" data-e="${p.id}">Edit</button> ` : ''}${can('stock.adjust') ? `<button class="btn sm" type="button" data-s="${p.id}">+ Stock</button>` : ''}</td></tr>`;
+        <td style="white-space:nowrap">${manage ? `<button class="btn line sm" type="button" data-e="${p.id}">Edit</button> ` : ''}${can('stock.adjust') ? `<button class="btn sm" type="button" data-s="${p.id}">+ Stock</button> ` : ''}${can('stock.view') ? `<a class="btn line sm" href="#batches/${p.id}">Batches</a>` : ''}</td></tr>`;
     }).join('') : `<tr><td colspan="6" class="empty">No products yet.${manage ? ' Click “Add product” to start.' : ''}</td></tr>`;
     $('#ptb').querySelectorAll('[data-e]').forEach((b) => b.onclick = () => productForm(S.products.find((p) => p.id === b.dataset.e)));
     $('#ptb').querySelectorAll('[data-s]').forEach((b) => b.onclick = () => stockForm(S.products.find((p) => p.id === b.dataset.s)));
@@ -730,7 +749,7 @@ VIEWS.customers = async (app) => {
     const { data, error } = await qb; if (error) throw error;
     $('#ctb').innerHTML = (data || []).length ? data.map((r) => `<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.village || '')}</td><td>${esc(r.mobile || '')}</td>
       <td class="n" style="${Number(r.outstanding) > 0 ? 'color:var(--warn);font-weight:700' : ''}">${inr(r.outstanding)}</td><td class="n">${inr(r.credit_limit)}</td>
-      <td style="white-space:nowrap">${can('payments.collect') ? `<button class="btn sm" type="button" data-pay="${r.customer_id}" data-n="${esc(r.name)}" data-o="${r.outstanding}">Receive payment</button>` : ''}</td></tr>`).join('')
+      <td style="white-space:nowrap">${can('customers.ledger') ? `<a class="btn line sm" href="#ledger/${r.customer_id}">Ledger</a> ` : ''}${can('payments.collect') ? `<button class="btn sm" type="button" data-pay="${r.customer_id}" data-n="${esc(r.name)}" data-o="${r.outstanding}">Receive payment</button>` : ''}</td></tr>`).join('')
       : '<tr><td colspan="6" class="empty">No farmers yet.</td></tr>';
     $('#ctb').querySelectorAll('[data-pay]').forEach((b) => b.onclick = () => payForm(b.dataset.pay, b.dataset.n, Number(b.dataset.o)));
   };
@@ -775,9 +794,9 @@ function payForm(cid, name, due) {
   $('#yx').onclick = () => dlg.close();
   $('#pyf').onsubmit = async (e) => {
     e.preventDefault();
-    const { data, error } = await sb.rpc('record_customer_payment', { p: { client_txn_id: txn, customer_id: cid, method: $('#y_m').value, amount: Number($('#y_amt').value), reference: $('#y_ref').value.trim() || null, device_id: store.get('ksk.device', null) } });
-    if (error) { $('#ymsg').innerHTML = msg('err', friendly(error)); return; }
-    $('#ymsg').innerHTML = msg('ok', `Saved. Dues now ${inr(data.outstanding)}.`);
+    const res = await window.KSK.postPayment({ client_txn_id: txn, customer_id: cid, method: $('#y_m').value, amount: Number($('#y_amt').value), reference: $('#y_ref').value.trim() || null, device_id: store.get('ksk.device', null) }, name);
+    if (res.error) { $('#ymsg').innerHTML = msg('err', friendly(res.error)); return; }
+    $('#ymsg').innerHTML = res.queued ? msg('warn', 'Saved on this device. It will sync when internet returns.') : msg('ok', `Saved. Dues now ${inr(res.data.outstanding)}.`);
     setTimeout(() => { dlg.close(); route_(); }, 900);
   };
 }
@@ -821,16 +840,18 @@ VIEWS.settings = async (app) => {
 };
 
 // ================= boot =================
-(async () => {
+const boot = async () => {
   setNet();
   try { await loadPublic(); } catch {}
   await loadMe();
   sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { S.user = null; S.role = null; S.perms = []; } });
   route_();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-})();
+};
+window.KSK = { S, sb, $, esc, inr, r2, today, uuid, can, isStaff, msg, friendly, VIEWS, route_, loadProducts, store, SUPABASE_URL, SHOP_WA, t, boot };
 }
 </script>
+<script src="modules.js"></script>
 <footer class="foot wrap noprint">Shambhuraj Krushi Seva Kendra · Girvi, Maharashtra · WhatsApp +91 85520 11297</footer>
 </body>
 </html>
