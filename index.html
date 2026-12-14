@@ -6,6 +6,7 @@
 <title>शंभुराज कृषीसेवा केंद्र</title>
 <meta name="description" content="Shambhuraj Krushi Seva Kendra, Girvi — fertilizers, seeds, sprays and farm supplies. Billing and shop management.">
 <meta name="theme-color" content="#004B16">
+<script>try{var t=JSON.parse(localStorage.getItem('ksk.theme')||'null');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -102,6 +103,37 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .invoice th{background:#F3F3F3;color:#333}
 dialog{border:0;border-radius:18px;padding:20px;max-width:min(520px,92vw);width:100%}
 dialog::backdrop{background:rgba(0,0,0,.4)}
+
+/* ===== Night mode ===== */
+html[data-theme=dark]{--forest:#137A30;--forest2:#0F6327;--ink:#E6EFE7;--muted:#A9BDAE;--line:#2C3B30;--bg:#0E1611;--card:#17211A;--soft:#1F3326;--warn:#F5C451;--warnbg:#3A3010;color-scheme:dark}
+html[data-theme=dark] body{background:var(--bg);color:var(--ink)}
+html[data-theme=dark] .top,html[data-theme=dark] .hero{background:#08240F}
+html[data-theme=dark] .card,html[data-theme=dark] .kpi,html[data-theme=dark] dialog,html[data-theme=dark] .list-pick,html[data-theme=dark] .list-pick button,html[data-theme=dark] .chip,html[data-theme=dark] .tabs button,html[data-theme=dark] .search{background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-theme=dark] .list-pick button{border-top-color:var(--line)}
+html[data-theme=dark] .list-pick button:hover{background:var(--soft)}
+html[data-theme=dark] .search input{color:var(--ink)}
+html[data-theme=dark] input,html[data-theme=dark] select,html[data-theme=dark] textarea{background:#101913!important;color:var(--ink);border-color:#3A4C3F!important}
+html[data-theme=dark] .search input{background:transparent!important;border:0!important}
+html[data-theme=dark] th{background:#1F2B22;color:var(--muted)}
+html[data-theme=dark] td{border-top-color:var(--line)}
+html[data-theme=dark] .kpi.main{background:#0B4A1C;border-color:#0B4A1C}
+html[data-theme=dark] .chip.on,html[data-theme=dark] .tabs button.on{background:var(--forest);border-color:var(--forest);color:#fff}
+html[data-theme=dark] .btn.line{background:transparent;color:#86E09A;border-color:#86E09A}
+html[data-theme=dark] .btn.danger{background:transparent;color:#FF9C92;border-color:#FF9C92}
+html[data-theme=dark] main a:not(.btn),html[data-theme=dark] dialog a:not(.btn),html[data-theme=dark] .price,html[data-theme=dark] .wx b.t{color:#86E09A}
+html[data-theme=dark] .prod .ph{color:#86E09A}
+html[data-theme=dark] [style*="background:#fff"],html[data-theme=dark] [style*="background: #fff"],html[data-theme=dark] [style*="background: #FFFFFF"],html[data-theme=dark] [style*="background:#FFFFFF"]{background:var(--card)!important}
+html[data-theme=dark] [style*="color:var(--forest)"]{color:#86E09A!important}
+html[data-theme=dark] .wxd div{background:var(--soft)}
+html[data-theme=dark] .chart text{fill:var(--muted)}
+html[data-theme=dark] .chart line{stroke:var(--line)}
+html[data-theme=dark] .chart rect[fill="#004B16"]{fill:#2FB24A}
+html[data-theme=dark] .foot{color:var(--muted)}
+html[data-theme=dark] .invoice{background:#fff;color:#111;border-color:#ccc}
+html[data-theme=dark] .invoice th{background:#F3F3F3;color:#333}
+html[data-theme=dark] .invoice td{border-top-color:#E7EEE5}
+.theme-btn{border:0;cursor:pointer;color:#fff;min-height:32px}
+@media print{html[data-theme=dark] body{background:#fff;color:#111}}
 @media(max-width:600px){.payrow{grid-template-columns:100px 1fr}.hero{border-radius:0 0 20px 20px}th,td{padding:8px 6px}table{font-size:14px}}
 @media print{body.thermal .invoice{width:72mm;font-size:11px;padding:0}body.thermal .invoice h1{font-size:15px}body.thermal .invoice table{font-size:10px}body.thermal .invoice th:nth-child(3),body.thermal .invoice td:nth-child(3),body.thermal .invoice th:nth-child(6),body.thermal .invoice td:nth-child(6),body.thermal .invoice th:nth-child(7),body.thermal .invoice td:nth-child(7){display:none}body.thermal .invoice .row{display:block}body.thermal .invoice .totals{max-width:none!important}}
 @media print{.top,.noprint,.foot{display:none!important}body{background:#fff}main{padding:0}.invoice{border:0;padding:0;max-width:none}}
