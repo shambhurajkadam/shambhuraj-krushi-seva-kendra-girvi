@@ -258,8 +258,8 @@ function renderNav(route) {
     if (S.role === 'owner') links.push(['staff', 'Staff'], ['settings', 'Settings']);
     links.push(['sync', 'Sync'], ['account', 'Account'], ['home', 'Shop page']);
   } else {
-    links.push(['home', t('products')]);
-    if (S.user) links.push(['chat', S.lang === 'mr' ? 'चॅट' : 'Chat'], ['mine', S.lang === 'mr' ? 'माझे खाते' : 'My account']);
+    links.push(['home', t('products')], ['chat', S.lang === 'mr' ? 'चॅट' : 'Chat']);
+    if (S.user) links.push(['mine', S.lang === 'mr' ? 'माझे खाते' : 'My account']);
   }
   const nav = $('#nav');
   nav.innerHTML = links.map(([r, l]) => `<a href="#${r}" class="${route === r ? 'on' : ''}">${esc(l)}</a>`).join('') +

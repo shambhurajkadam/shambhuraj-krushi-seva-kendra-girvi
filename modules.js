@@ -232,6 +232,13 @@ const WMO = (c) => c === 0 ? ['☀', 'निरभ्र', 'Clear'] : c <= 3 ? [
 K.afterHome = async () => {
   const box = $('#extras'); if (!box) return;
   const mr = S.lang === 'mr';
+  if (!K.isStaff() && !$('#chatFab')) {
+    const f = document.createElement('a');
+    f.id = 'chatFab'; f.href = '#chat';
+    f.setAttribute('aria-label', mr ? 'दुकानाशी चॅट करा' : 'Chat with the shop');
+    f.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg><span>${mr ? 'चॅट करा' : 'Chat'}</span>`;
+    document.body.appendChild(f);
+  }
   box.innerHTML = `<div class="card stack" id="wx"><h2 style="font-size:20px">${mr ? 'हवामान · गिरवी परिसर' : 'Weather · Girvi area'}</h2><div class="muted">${mr ? 'लोड होत आहे…' : 'Loading…'}</div></div><div id="offers" class="stack"></div>`;
   // offers & farming alerts
   try {
@@ -784,6 +791,8 @@ chatCss.textContent = `
 .inbox{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px}
 @media(max-width:760px){.inbox{grid-template-columns:minmax(0,1fr)}.inbox.open .tlist{display:none}.inbox:not(.open) .tview{display:none}}
 html[data-theme=dark] .thr .av{color:#86E09A}
+#chatFab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:8px;height:56px;padding:0 20px 0 16px;border-radius:999px;background:var(--gold);color:#004B16;font-weight:800;font-size:16px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+#chatFab:hover{background:#FFE34D}
 `;
 document.head.appendChild(chatCss);
 
@@ -921,6 +930,7 @@ function startLive() {
     }).subscribe();
 }
 addEventListener('hashchange', () => setTimeout(updateBadges, 300));
+addEventListener('hashchange', () => { const f = $('#chatFab'); if (f) f.hidden = !['', '#', '#home'].includes(location.hash) || K.isStaff(); });
 sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT' && threadsChan) { try { sb.removeChannel(threadsChan); } catch {} threadsChan = null; stopChan(); } });
 
 // =====================================================================
