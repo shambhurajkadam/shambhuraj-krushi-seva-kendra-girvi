@@ -6,13 +6,11 @@
   You get a link like `https://shambhuraj.netlify.app`. Open it in Chrome on Android → menu → **Add to Home screen** — it installs like an app.
 
 ## First time
-1. Click **Login → New here? Create account** and sign up with shambhurajkadam6051@gmail.com.
-   Confirm the email Supabase sends you, then tell Claude "done" so your account is made **Owner**.
-2. Owner → **Settings → Billing counters**: add your counter, code `M`, name "Counter PC".
-3. **Products → Add product**, then **+ Stock** for each product (batch, quantity, purchase rate, expiry).
-4. **Farmers → Add farmer** (set a credit limit if you give udhar).
-5. **New bill** → pick farmer → add products → enter Cash / UPI / Bank → Save bill → Print or Send on WhatsApp.
-6. Settings → **Staff accounts**: create logins for staff (Cashier, Store keeper or Manager).
+1. Open the app link and tap **Shop login**. Log in with the owner email and password.
+2. **Stock → + Add product**, then **+ Stock** for each product (or enter a supplier bill under **Purchases**).
+3. **Farmers → + Add farmer** (set a credit limit if you give udhar).
+4. **New bill** → pick farmer → add products → Cash / UPI / Bank → Save bill → Print or Send on WhatsApp.
+5. **Settings → Staff accounts**: create logins for staff (Cashier, Store keeper or Manager). Manage them under **Staff**.
 
 ## What's in version 2
 **Shop page (farmers):** Marathi/English, search, categories, stock status, WhatsApp enquiry, live weather with rain warning for spraying, offers & farming alerts.
