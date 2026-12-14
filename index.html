@@ -664,7 +664,7 @@ VIEWS.products = async (app) => {
     $('#ptb').innerHTML = list.length ? list.map((p) => {
       const cat = S.cats.find((c) => c.id === p.category_id);
       const st = p.stock <= 0 ? 'out' : p.stock <= Number(p.low_stock_threshold) ? 'low' : 'ok';
-      return `<tr><td><b>${esc(p.name)}</b>${p.name_mr ? `<div class="small muted">${esc(p.name_mr)}</div>` : ''}<div class="small muted">${esc([p.manufacturer, p.pack_size].filter(Boolean).join(' · '))}</div></td>
+      return `<tr><td><div class="row" style="gap:10px;flex-wrap:nowrap"><span style="width:44px;height:44px;border-radius:8px;background:var(--soft);overflow:hidden;flex:none;display:grid;place-items:center">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">` : ''}</span><div><b>${esc(p.name)}</b>${p.name_mr ? `<div class="small muted">${esc(p.name_mr)}</div>` : ''}<div class="small muted">${esc([p.manufacturer, p.pack_size].filter(Boolean).join(' · '))}</div></div></div></td>
         <td>${esc(cat ? cat.name_en : '')}</td><td class="n">${inr(p.selling_price, 2)}</td><td class="n">${Number(p.gst_rate)}%</td>
         <td class="n"><span class="tag ${st}">${p.stock} ${esc(p.unit)}</span></td>
         <td style="white-space:nowrap">${manage ? `<button class="btn line sm" type="button" data-e="${p.id}">Edit</button> ` : ''}${can('stock.adjust') ? `<button class="btn sm" type="button" data-s="${p.id}">+ Stock</button> ` : ''}${can('stock.view') ? `<a class="btn line sm" href="#batches/${p.id}">Batches</a>` : ''}</td></tr>`;
@@ -676,9 +676,34 @@ VIEWS.products = async (app) => {
   $('#fq').oninput = (e) => draw(e.target.value.trim().toLowerCase());
   if (manage) $('#addP').onclick = () => productForm(null);
 };
+// Resize a camera photo to max 1200 px JPEG (~150–400 KB) so it uploads fast on mobile data
+function shrinkImage(file, max = 1200, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob((b) => b ? resolve(b) : reject(new Error('encode')), 'image/jpeg', quality);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('read')); };
+    img.src = url;
+  });
+}
 function productForm(p) {
   const dlg = $('#dlg'); const v = (k, d = '') => esc(p ? (p[k] ?? d) : d);
   dlg.innerHTML = `<form class="stack" id="pf"><h2>${p ? 'Edit product' : 'Add product'}</h2>
+    <div class="stack" style="gap:6px">
+      <span style="font-size:14px;font-weight:600">Product photo</span>
+      <div class="row" style="align-items:center">
+        <div id="f_prev" style="width:96px;height:96px;border-radius:12px;background:var(--soft);display:grid;place-items:center;overflow:hidden;color:var(--muted);font-size:12px;text-align:center;flex:none">${p && p.img ? `<img src="${esc(p.img)}" alt="" style="width:100%;height:100%;object-fit:cover">` : 'No photo'}</div>
+        <div class="stack" style="gap:6px;flex:1 1 180px">
+          <label class="btn line sm" style="align-self:flex-start">📷 ${p && p.img ? 'Change photo' : 'Take / choose photo'}<input id="f_photo" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0"></label>
+          <span class="small muted">From camera or gallery. Made smaller automatically before upload.</span>
+        </div>
+      </div>
+    </div>
     <div class="form">
       <label class="f">Name (English)<input id="f_name" required value="${v('name')}"></label>
       <label class="f">Name (Marathi)<input id="f_name_mr" value="${v('name_mr')}"></label>
@@ -701,6 +726,14 @@ function productForm(p) {
     <div class="row"><button class="btn" type="submit">Save</button><button class="btn line" type="button" id="px">Close</button></div></form>`;
   dlg.showModal();
   $('#px').onclick = () => dlg.close();
+  let photo = null;
+  $('#f_photo').onchange = async (e) => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    try {
+      photo = await shrinkImage(f);
+      $('#f_prev').innerHTML = `<img src="${URL.createObjectURL(photo)}" alt="" style="width:100%;height:100%;object-fit:cover">`;
+    } catch { photo = null; $('#pmsg').innerHTML = msg('err', 'Could not read this photo. Try another one (JPG or PNG).'); }
+  };
   $('#pf').onsubmit = async (e) => {
     e.preventDefault();
     const num = (id) => { const x = $(id).value; return x === '' ? null : Number(x); };
@@ -709,9 +742,19 @@ function productForm(p) {
       selling_price: num('#f_price'), mrp: num('#f_mrp'), discount_percent: num('#f_disc') || 0, gst_rate: Number($('#f_gst').value),
       hsn_code: $('#f_hsn').value.trim() || null, barcode: $('#f_bar').value.trim() || null, low_stock_threshold: num('#f_thr') ?? 5,
       price_includes_tax: $('#f_incl').checked, is_published: $('#f_pub').checked, description: $('#f_desc').value.trim() || null };
-    const q = p ? sb.from('products').update(row).eq('id', p.id) : sb.from('products').insert({ ...row, created_by: S.user.id });
-    const { error } = await q;
-    if (error) { $('#pmsg').innerHTML = msg('err', /barcode/.test(error.message) ? 'This barcode is already used.' : friendly(error)); return; }
+    const btn = $('#pf button[type=submit]'); btn.disabled = true; btn.textContent = 'Saving…';
+    const q = p ? sb.from('products').update(row).eq('id', p.id).select('id').single() : sb.from('products').insert({ ...row, created_by: S.user.id }).select('id').single();
+    const { data: saved, error } = await q;
+    if (error) { btn.disabled = false; btn.textContent = 'Save'; $('#pmsg').innerHTML = msg('err', /barcode/.test(error.message) ? 'This barcode is already used.' : friendly(error)); return; }
+    if (photo) {
+      btn.textContent = 'Uploading photo…';
+      const pid = saved.id, path = `${pid}/${uuid()}.jpg`;
+      const up = await sb.storage.from('product-images').upload(path, photo, { contentType: 'image/jpeg', upsert: false });
+      if (up.error) { btn.disabled = false; btn.textContent = 'Save'; $('#pmsg').innerHTML = msg('err', 'Product saved, but the photo did not upload: ' + friendly(up.error)); return; }
+      await sb.from('product_images').update({ is_primary: false }).eq('product_id', pid).eq('is_primary', true);
+      const { error: ie } = await sb.from('product_images').insert({ product_id: pid, storage_path: path, is_primary: true });
+      if (ie) { btn.disabled = false; btn.textContent = 'Save'; $('#pmsg').innerHTML = msg('err', 'Product saved, but the photo could not be linked: ' + friendly(ie)); return; }
+    }
     dlg.close(); S.products = []; route_();
   };
 }
