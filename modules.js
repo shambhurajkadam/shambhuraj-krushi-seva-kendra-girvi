@@ -687,6 +687,270 @@ VIEWS.account = async (app) => {
 // =====================================================================
 // boot
 // =====================================================================
+// =====================================================================
+// FARMER ACCOUNTS: register & login with mobile number + password
+// =====================================================================
+const farmerEmail = (m) => `${m}@farmer.shambhuraj-krushi.app`;
+const cleanMobile = (v) => String(v || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
+const L = (mr, en) => (S.lang === 'mr' ? mr : en);
+async function afterFarmerLogin() {
+  await K.loadMe(); refreshCustomerCache();
+  const next = store.get('ksk.after', null); store.set('ksk.after', null);
+  location.hash = K.isStaff() ? '#dashboard' : (next || '#chat');
+  route_(); startLive();
+}
+VIEWS.farmerlogin = async (app) => {
+  if (S.user) { location.hash = K.isStaff() ? '#dashboard' : '#chat'; return; }
+  const draw = (note = '') => {
+    app.innerHTML = `<div class="wrap" style="max-width:460px"><form class="card stack" id="fl">
+      <h1 style="font-size:28px">${L('शेतकरी लॉगिन', 'Farmer login')}</h1>
+      <p class="muted small" style="margin:0">${L('दुकानाशी चॅट करा, ऑर्डरबद्दल विचारा, तुमची बिले व बाकी पहा.', 'Chat with the shop, ask about products, see your bills and dues.')}</p>
+      <div id="flm">${note}</div>
+      <label class="f">${L('मोबाईल नंबर', 'Mobile number')}<input id="fm" inputmode="numeric" autocomplete="tel" maxlength="20" required placeholder="98XXXXXXXX"></label>
+      <label class="f">${L('पासवर्ड', 'Password')}<input id="fp" type="password" autocomplete="current-password" required></label>
+      <button class="btn" type="submit">${L('लॉगिन', 'Login')}</button>
+      <div class="card" style="background:var(--soft);border:0;padding:12px"><b>${L('नवीन शेतकरी?', 'New farmer?')}</b> <a href="#register">${L('येथे नोंदणी करा', 'Register here')}</a></div>
+      <p class="small muted" style="margin:0">${L('दुकानाचे मालक / कर्मचारी:', 'Shop owner / staff:')} <a href="#login">${esc(K.t('login'))}</a></p>
+    </form></div>`;
+    $('#fl').onsubmit = async (e) => {
+      e.preventDefault();
+      const m = cleanMobile($('#fm').value);
+      if (!/^[6-9]\d{9}$/.test(m)) { $('#flm').innerHTML = msg('err', L('10 अंकी मोबाईल नंबर टाका.', 'Enter your 10-digit mobile number.')); return; }
+      const { error } = await sb.auth.signInWithPassword({ email: farmerEmail(m), password: $('#fp').value });
+      if (error) { $('#flm').innerHTML = (msg('err', /Invalid login/i.test(error.message) ? L('मोबाईल नंबर किंवा पासवर्ड चुकीचा आहे.', 'Wrong mobile number or password.') : friendly(error))); return; }
+      afterFarmerLogin();
+    };
+  };
+  draw();
+};
+VIEWS.register = async (app) => {
+  if (S.user) { location.hash = '#chat'; return; }
+  const draw = (note = '') => {
+    app.innerHTML = `<div class="wrap" style="max-width:460px"><form class="card stack" id="rf">
+      <h1 style="font-size:28px">${L('शेतकरी नोंदणी', 'Farmer registration')}</h1>
+      <p class="muted small" style="margin:0">${L('हे खाते फक्त शेतकरी / ग्राहकांसाठी आहे. ईमेल लागत नाही.', 'This account is only for farmers / customers. No email needed.')}</p>
+      <div id="rfm">${note}</div>
+      <label class="f">${L('पूर्ण नाव', 'Full name')}<input id="rn" autocomplete="name" required></label>
+      <label class="f">${L('मोबाईल नंबर', 'Mobile number')}<input id="rm" inputmode="numeric" autocomplete="tel" maxlength="20" required placeholder="98XXXXXXXX"></label>
+      <label class="f">${L('गाव', 'Village')}<input id="rv" autocomplete="address-level2"></label>
+      <label class="f">${L('पासवर्ड (किमान 6 अक्षरे)', 'Password (6+ characters)')}<input id="rp" type="password" minlength="6" autocomplete="new-password" required></label>
+      <label class="f">${L('पासवर्ड पुन्हा टाका', 'Type password again')}<input id="rp2" type="password" minlength="6" autocomplete="new-password" required></label>
+      <button class="btn" type="submit">${L('नोंदणी करा', 'Register')}</button>
+      <p class="small muted" style="margin:0">${L('आधीच नोंदणी केली आहे?', 'Already registered?')} <a href="#farmerlogin">${L('लॉगिन', 'Login')}</a></p>
+    </form></div>`;
+    $('#rf').onsubmit = async (e) => {
+      e.preventDefault();
+      const m = cleanMobile($('#rm').value), pw = $('#rp').value;
+      if (!/^[6-9]\d{9}$/.test(m)) { $('#rfm').innerHTML = msg('err', L('10 अंकी मोबाईल नंबर टाका.', 'Enter a valid 10-digit mobile number.')); return; }
+      if (pw !== $('#rp2').value) { $('#rfm').innerHTML = msg('err', L('दोन्ही पासवर्ड सारखे नाहीत.', 'The two passwords do not match.')); return; }
+      const btn = $('#rf button[type=submit]'); btn.disabled = true; btn.textContent = L('नोंदणी होत आहे…', 'Registering…');
+      const { data, error } = await sb.functions.invoke('farmer-signup', { body: { name: $('#rn').value.trim(), mobile: m, village: $('#rv').value.trim(), password: pw } });
+      if (error || data?.error) {
+        let em = data?.error || error.message; try { const j = await error.context.json(); em = j.error || em; } catch {}
+        btn.disabled = false; btn.textContent = L('नोंदणी करा', 'Register'); $('#rfm').innerHTML = msg('err', em); return;
+      }
+      const { error: le } = await sb.auth.signInWithPassword({ email: farmerEmail(m), password: pw });
+      if (le) { location.hash = '#farmerlogin'; return; }
+      afterFarmerLogin();
+    };
+  };
+  draw();
+};
+
+// =====================================================================
+// CHAT — farmers ↔ shop, live
+// =====================================================================
+let chan = null, threadsChan = null, pollT = null;
+function stopChan() { if (chan) { try { sb.removeChannel(chan); } catch {} chan = null; } clearInterval(pollT); pollT = null; }
+addEventListener('hashchange', stopChan);
+const pname = (id) => { const p = S.products.find((x) => x.id === id); return p ? (S.lang === 'mr' && p.name_mr ? p.name_mr : p.name) : ''; };
+const tm = (s) => new Date(s).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+const chatCss = document.createElement('style');
+chatCss.textContent = `
+.chatbox{display:flex;flex-direction:column;height:min(72vh,680px);background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.chathead{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.bub{max-width:80%;padding:8px 12px;border-radius:16px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.bub.me{align-self:flex-end;background:var(--forest);color:#fff;border-bottom-right-radius:4px}
+.bub.them{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.bub small{display:block;font-size:11px;opacity:.75;margin-top:2px}
+.bub .pr{display:block;font-size:12px;font-weight:700;margin-bottom:2px;opacity:.9}
+.composer{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--card)}
+.composer textarea{flex:1;resize:none;border:1px solid #C9D6C6;border-radius:12px;padding:10px 12px;font-size:16px;min-height:46px;max-height:120px}
+.thr{display:flex;gap:10px;align-items:center;padding:12px 14px;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.thr:hover,.thr.on{background:var(--soft)}
+.thr .av{width:40px;height:40px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:800;color:var(--forest);flex:none}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--gold);color:#004B16;font-size:12px;font-weight:800;margin-left:6px}
+.inbox{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.inbox{grid-template-columns:minmax(0,1fr)}.inbox.open .tlist{display:none}.inbox:not(.open) .tview{display:none}}
+html[data-theme=dark] .thr .av{color:#86E09A}
+`;
+document.head.appendChild(chatCss);
+
+function bubbles(msgs, shopSide) {
+  if (!msgs.length) return `<div class="empty">${shopSide ? 'No messages yet.' : L('दुकानाला तुमचा प्रश्न विचारा — उत्पादन, किंमत, स्टॉक किंवा पिकाबद्दल.', 'Ask the shop anything — products, prices, stock or your crop.')}</div>`;
+  return msgs.map((m) => {
+    const mine = shopSide ? m.from_shop : !m.from_shop;
+    return `<div class="bub ${mine ? 'me' : 'them'}">${m.product_id && pname(m.product_id) ? `<span class="pr">🌱 ${esc(pname(m.product_id))}</span>` : ''}${esc(m.body)}<small>${!mine && !shopSide ? 'शंभुराज कृषीसेवा केंद्र · ' : ''}${tm(m.created_at)}</small></div>`;
+  }).join('');
+}
+function composer(ph) {
+  return `<form class="composer" id="cmp"><label class="sr" for="cmt" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${esc(ph)}</label>
+    <textarea id="cmt" rows="1" placeholder="${esc(ph)}" maxlength="2000"></textarea>
+    <button class="btn" type="submit" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button></form>`;
+}
+function liveThread(threadId, onNew) {
+  stopChan();
+  if (threadId) {
+    chan = sb.channel('chat-' + threadId)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: `thread_id=eq.${threadId}` }, (p) => onNew(p.new))
+      .subscribe();
+  }
+  pollT = setInterval(() => onNew(null), 15000); // fallback if live updates are blocked
+}
+
+// farmer side
+VIEWS.chat = async (app) => {
+  if (!S.user) { store.set('ksk.after', location.hash || '#chat'); location.hash = '#farmerlogin'; return; }
+  if (K.isStaff()) { location.hash = '#chats'; return; }
+  if (!S.products.length) { try { await K.loadProducts(); } catch {} }
+  const parts = location.hash.split('/'); const askP = parts[1] === 'p' ? parts[2] : null;
+  let { data: th } = await sb.from('chat_threads').select('id').eq('farmer_id', S.user.id).maybeSingle();
+  let msgs = [];
+  const load = async () => {
+    if (!th) return;
+    const { data } = await sb.from('chat_messages').select('id,from_shop,body,product_id,created_at').eq('thread_id', th.id).order('id').limit(300);
+    msgs = data || [];
+  };
+  await load();
+  app.innerHTML = `<div class="wrap" style="max-width:760px"><div class="chatbox">
+    <div class="chathead"><span class="mark" style="width:36px;height:36px;border-radius:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#004B16" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21V11"/><path d="M12 11C12 7 9 4 4 4c0 5 3 7 8 7z"/><path d="M12 13c0-4 3-7 8-7 0 5-3 7-8 7z"/></svg></span>
+      <div><b>शंभुराज कृषीसेवा केंद्र</b><div class="small muted">${L('दुकानाच्या वेळेत उत्तर मिळेल', 'Replies during shop hours')}</div></div></div>
+    ${askP && pname(askP) ? `<div class="msg ok" style="margin:10px 14px 0;border-radius:12px">🌱 ${esc(pname(askP))} — ${L('याबद्दल विचारत आहात', 'you are asking about this')}</div>` : ''}
+    <div class="msgs" id="msgs" aria-live="polite">${bubbles(msgs, false)}</div>
+    ${composer(L('संदेश लिहा…', 'Type a message…'))}</div>
+    <p class="small muted">${L('तातडीचे असल्यास WhatsApp करा:', 'Urgent? WhatsApp:')} <a href="https://wa.me/${SHOP_WA}" target="_blank" rel="noopener">+91 85520 11297</a></p></div>`;
+  const box = $('#msgs'); box.scrollTop = box.scrollHeight;
+  if (askP && pname(askP)) $('#cmt').value = L(`नमस्कार, ${pname(askP)} बद्दल माहिती हवी आहे. `, `Hello, I want to know about ${pname(askP)}. `);
+  const refresh = async (row) => {
+    if (row) { if (!msgs.find((m) => m.id === row.id)) msgs.push(row); } else await load();
+    const b = $('#msgs'); if (!b) return; const atEnd = b.scrollHeight - b.scrollTop - b.clientHeight < 80;
+    b.innerHTML = bubbles(msgs, false); if (atEnd || row) b.scrollTop = b.scrollHeight;
+    if (th) sb.rpc('mark_chat_read', { p_thread: th.id });
+  };
+  if (th) { sb.rpc('mark_chat_read', { p_thread: th.id }).then(updateBadges); liveThread(th.id, refresh); }
+  const send = async () => {
+    const t = $('#cmt').value.trim(); if (!t) return;
+    const btn = $('#cmp button'); btn.disabled = true;
+    const { data, error } = await sb.rpc('send_chat_message', { p_body: t, p_thread: null, p_product: askP && msgs.every((m) => m.product_id !== askP) ? askP : null });
+    btn.disabled = false;
+    if (error) { $('#msgs').insertAdjacentHTML('beforeend', msg('err', friendly(error))); return; }
+    $('#cmt').value = '';
+    if (!th) { th = { id: data.thread_id }; liveThread(th.id, refresh); }
+    await refresh(null);
+  };
+  $('#cmp').onsubmit = (e) => { e.preventDefault(); send(); };
+  $('#cmt').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches) { e.preventDefault(); send(); } };
+};
+
+// shop side inbox
+VIEWS.chats = async (app) => {
+  if (!can('enquiries.manage')) return denied(app);
+  if (!S.products.length) { try { await K.loadProducts(); } catch {} }
+  const open = location.hash.split('/')[1] || null;
+  const { data: threads, error } = await sb.from('chat_threads').select('id,farmer_id,last_message,last_message_at,unread_shop,profiles(full_name,phone)').order('last_message_at', { ascending: false }).limit(200);
+  if (error) throw error;
+  const cur = (threads || []).find((t) => t.id === open);
+  app.innerHTML = `<div class="wrap stack">${head('Chats')}
+    <div class="inbox ${cur ? 'open' : ''}">
+      <div class="card tlist" style="padding:0;overflow:hidden">
+        ${(threads || []).length ? threads.map((t) => { const n = t.profiles?.full_name || t.profiles?.phone || 'Farmer'; return `<a class="thr ${t.id === open ? 'on' : ''}" href="#chats/${t.id}">
+          <span class="av" aria-hidden="true">${esc(n.trim().charAt(0).toUpperCase())}</span>
+          <span style="flex:1;min-width:0"><b>${esc(n)}</b>${t.unread_shop ? `<span class="badge">${t.unread_shop}</span>` : ''}<span class="small muted" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.last_message || '')}</span></span>
+          <span class="small muted" style="white-space:nowrap">${tm(t.last_message_at)}</span></a>`; }).join('') : '<div class="empty">No chats yet. When farmers message the shop from the app, they appear here.</div>'}
+      </div>
+      <div class="tview">${cur ? '<div class="chatbox" id="cv"></div>' : '<div class="card empty">Choose a chat on the left.</div>'}</div>
+    </div></div>`;
+  if (!cur) return;
+  const n = cur.profiles?.full_name || 'Farmer', ph = cur.profiles?.phone || '';
+  let msgs = [];
+  const load = async () => { const { data } = await sb.from('chat_messages').select('id,from_shop,body,product_id,created_at').eq('thread_id', cur.id).order('id').limit(400); msgs = data || []; };
+  await load();
+  $('#cv').innerHTML = `<div class="chathead"><a class="btn line sm" href="#chats" aria-label="Back to chats">←</a><span class="av" style="width:36px;height:36px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:800">${esc(n.charAt(0).toUpperCase())}</span>
+      <div style="flex:1;min-width:0"><b>${esc(n)}</b><div class="small muted">${esc(ph)}</div></div>
+      ${ph ? `<a class="btn line sm" href="https://wa.me/91${esc(ph)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
+    <div class="msgs" id="msgs" aria-live="polite">${bubbles(msgs, true)}</div>${composer('Reply to ' + n + '…')}`;
+  const box = $('#msgs'); box.scrollTop = box.scrollHeight;
+  sb.rpc('mark_chat_read', { p_thread: cur.id }).then(updateBadges);
+  const refresh = async (row) => {
+    if (row) { if (!msgs.find((m) => m.id === row.id)) msgs.push(row); } else await load();
+    const b = $('#msgs'); if (!b) return; b.innerHTML = bubbles(msgs, true); b.scrollTop = b.scrollHeight;
+    sb.rpc('mark_chat_read', { p_thread: cur.id });
+  };
+  liveThread(cur.id, refresh);
+  const send = async () => {
+    const t = $('#cmt').value.trim(); if (!t) return;
+    const btn = $('#cmp button'); btn.disabled = true;
+    const { error: er } = await sb.rpc('send_chat_message', { p_body: t, p_thread: cur.id, p_product: null });
+    btn.disabled = false;
+    if (er) { $('#msgs').insertAdjacentHTML('beforeend', msg('err', friendly(er))); return; }
+    $('#cmt').value = ''; await refresh(null);
+  };
+  $('#cmp').onsubmit = (e) => { e.preventDefault(); send(); };
+  $('#cmt').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches) { e.preventDefault(); send(); } };
+};
+
+// unread badges in the menu, kept live
+async function updateBadges() {
+  if (!S.user) return;
+  const shop = can('enquiries.manage');
+  if (!shop && K.isStaff()) return;
+  try {
+    const { data } = await sb.from('chat_threads').select('unread_shop,unread_farmer');
+    const n = (data || []).reduce((a, t) => a + (shop ? t.unread_shop : t.unread_farmer), 0);
+    const link = document.querySelector(`#nav a[href="${shop ? '#chats' : '#chat'}"]`);
+    if (link) { link.querySelector('.badge')?.remove(); if (n) link.insertAdjacentHTML('beforeend', `<span class="badge">${n}</span>`); }
+  } catch {}
+}
+function startLive() {
+  if (!S.user || threadsChan) return;
+  threadsChan = sb.channel('ksk-threads')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_threads' }, () => {
+      updateBadges();
+      if (location.hash === '#chats') route_();
+    }).subscribe();
+}
+addEventListener('hashchange', () => setTimeout(updateBadges, 300));
+sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT' && threadsChan) { try { sb.removeChannel(threadsChan); } catch {} threadsChan = null; stopChan(); } });
+
+// =====================================================================
+// FARMER: my bills & dues
+// =====================================================================
+VIEWS.mine = async (app) => {
+  if (!S.user) { store.set('ksk.after', '#mine'); location.hash = '#farmerlogin'; return; }
+  if (K.isStaff()) { location.hash = '#account'; return; }
+  const { data: cust } = await sb.from('customer_balances').select('customer_id,name,village,mobile,outstanding').maybeSingle();
+  let sales = [];
+  if (cust) { const { data } = await sb.from('sales').select('id,sale_date,grand_total,paid_amount,credit_amount,status,invoices(invoice_no,doc_type)').order('sale_date', { ascending: false }).limit(50); sales = data || []; }
+  app.innerHTML = `<div class="wrap stack" style="max-width:760px">
+    <h1 style="font-size:28px">${esc(S.name || L('माझे खाते', 'My account'))}</h1>
+    ${cust ? `<div class="kpis"><div class="kpi ${Number(cust.outstanding) > 0 ? '' : 'main'}"><span>${L('बाकी रक्कम', 'Balance due')}</span><b style="${Number(cust.outstanding) > 0 ? 'color:var(--warn)' : ''}">${inr(cust.outstanding)}</b></div>
+      <div class="kpi"><span>${L('गाव · मोबाईल', 'Village · mobile')}</span><b style="font-size:18px">${esc([cust.village, cust.mobile].filter(Boolean).join(' · ') || '—')}</b></div></div>
+      <section class="card scroll" style="padding:0"><table><thead><tr><th>${L('तारीख', 'Date')}</th><th>${L('बिल नं.', 'Bill no.')}</th><th class="n">${L('एकूण', 'Total')}</th><th class="n">${L('उधार', 'Credit')}</th></tr></thead><tbody>
+      ${sales.length ? sales.map((s) => { const inv = (s.invoices || []).find((i) => i.doc_type !== 'credit_note'); return `<tr><td>${fmtDate(s.sale_date)}</td><td>${esc(inv?.invoice_no || '')}${s.status === 'cancelled' ? ' <span class="tag bad">' + L('रद्द', 'Cancelled') + '</span>' : ''}</td><td class="n">${inr(s.grand_total)}</td><td class="n">${Number(s.credit_amount) ? inr(s.credit_amount) : '—'}</td></tr>`; }).join('') : `<tr><td colspan="4" class="empty">${L('अजून बिले नाहीत.', 'No bills yet.')}</td></tr>`}
+      </tbody></table></section>`
+    : msg('warn', L('तुमचे खाते दुकानाच्या नोंदीशी अजून जोडलेले नाही. पुढच्या खरेदीला दुकान ते जोडेल.', 'Your account is not linked to the shop’s records yet. The shop will link it on your next visit.'))}
+    <form class="card stack" id="fpw"><h2 style="font-size:20px">${L('पासवर्ड बदला', 'Change password')}</h2>
+      <label class="f">${L('नवीन पासवर्ड', 'New password')}<input id="fp1" type="password" minlength="6" autocomplete="new-password" required></label>
+      <div id="fpm"></div><button class="btn" type="submit">${L('बदला', 'Change')}</button></form>
+  </div>`;
+  $('#fpw').onsubmit = async (e) => {
+    e.preventDefault();
+    const { error } = await sb.auth.updateUser({ password: $('#fp1').value });
+    $('#fpm').innerHTML = error ? msg('err', friendly(error)) : msg('ok', L('पासवर्ड बदलला.', 'Password changed.'));
+  };
+};
+
 // ---------- Day / Night switch ----------
 function themeButton() {
   const cur = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
@@ -710,6 +974,7 @@ addEventListener('hashchange', () => setTimeout(themeButton, 0));
   themeButton();
   await K.boot();
   themeButton();
+  startLive(); updateBadges();
   updatePill();
   refreshCustomerCache();
   syncOutbox();

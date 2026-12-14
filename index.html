@@ -249,6 +249,7 @@ function renderNav(route) {
     if (can('sales.view_all') || can('billing.create')) links.push(['bills', 'Bills']);
     if (can('products.manage') || can('stock.view')) links.push(['products', 'Stock']);
     if (can('customers.view')) links.push(['customers', 'Farmers']);
+    if (can('enquiries.manage')) links.push(['chats', 'Chats']);
     if (can('purchases.view')) links.push(['purchases', 'Purchases']);
     if (can('suppliers.view')) links.push(['suppliers', 'Suppliers']);
     if (can('expenses.view')) links.push(['expenses', 'Expenses']);
@@ -258,10 +259,11 @@ function renderNav(route) {
     links.push(['sync', 'Sync'], ['account', 'Account'], ['home', 'Shop page']);
   } else {
     links.push(['home', t('products')]);
+    if (S.user) links.push(['chat', S.lang === 'mr' ? 'चॅट' : 'Chat'], ['mine', S.lang === 'mr' ? 'माझे खाते' : 'My account']);
   }
   const nav = $('#nav');
   nav.innerHTML = links.map(([r, l]) => `<a href="#${r}" class="${route === r ? 'on' : ''}">${esc(l)}</a>`).join('') +
-    (S.user ? `<button type="button" id="logout">Logout</button>` : `<a href="#login" class="${route === 'login' ? 'on' : ''}">${esc(t('login'))}</a>`) +
+    (S.user ? `<button type="button" id="logout">${S.lang === 'mr' && !isStaff() ? 'बाहेर पडा' : 'Logout'}</button>` : `<a href="#farmerlogin" class="${route === 'farmerlogin' || route === 'register' ? 'on' : ''}">${esc(t('farmer'))}</a><a href="#login" class="${route === 'login' ? 'on' : ''}">${esc(t('login'))}</a>`) +
     (!isStaff() ? `<span class="langs" role="group" aria-label="Language"><button type="button" data-lang="mr" class="${S.lang === 'mr' ? 'on' : ''}">मराठी</button><button type="button" data-lang="en" class="${S.lang === 'en' ? 'on' : ''}">EN</button></span>` : '');
   nav.querySelectorAll('[data-lang]').forEach((b) => b.onclick = () => { S.lang = b.dataset.lang; store.set('ksk.lang', S.lang); route_(); });
   const lo = $('#logout'); if (lo) lo.onclick = async () => { store.set('ksk.me', null); await sb.auth.signOut(); S.user = null; S.role = null; S.perms = []; location.hash = '#home'; route_(); };
@@ -275,7 +277,7 @@ addEventListener('online', setNet); addEventListener('offline', setNet);
 const VIEWS = {};
 async function route_() {
   const route = (location.hash.replace('#', '') || (isStaff() ? 'dashboard' : 'home')).split('/')[0];
-  const staffOnly = ['dashboard', 'billing', 'bills', 'products', 'customers', 'settings', 'invoice', 'purchases', 'suppliers', 'expenses', 'reports', 'offers', 'staff', 'sync', 'queued', 'account', 'ledger', 'sledger', 'batches', 'newpurchase'];
+  const staffOnly = ['dashboard', 'billing', 'bills', 'products', 'customers', 'settings', 'invoice', 'purchases', 'suppliers', 'expenses', 'reports', 'offers', 'staff', 'sync', 'queued', 'account', 'ledger', 'sledger', 'batches', 'newpurchase', 'chats'];
   renderNav(route);
   const app = $('#app');
   if (staffOnly.includes(route) && !isStaff()) { location.hash = S.user ? '#home' : '#login'; return; }
@@ -304,7 +306,8 @@ VIEWS.home = async (app) => {
         <span class="small muted">${esc([p.manufacturer, p.pack_size].filter(Boolean).join(' · '))}</span>
         <h3>${esc(nm)}</h3>
         <div><span class="price">${inr(price, price % 1 ? 2 : 0)}</span>${p.mrp && Number(p.mrp) > price ? `<span class="mrp">${inr(p.mrp)}</span>` : ''}</div>
-        <div class="row between">${tag}<a class="btn line sm" href="${wa}" target="_blank" rel="noopener">${t('ask')}</a></div>
+        <div class="row between">${tag}</div>
+        <div class="row" style="gap:8px"><a class="btn sm" href="#chat/p/${p.id}">${S.lang === 'mr' ? 'चॅटमध्ये विचारा' : 'Ask in chat'}</a><a class="btn line sm" href="${wa}" target="_blank" rel="noopener">WhatsApp</a></div>
       </article>`;
     }).join('') : `<div class="empty card" style="grid-column:1/-1">${esc(t('noProd'))}</div>`;
   };
@@ -923,7 +926,7 @@ const boot = async () => {
   route_();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 };
-window.KSK = { S, sb, $, esc, inr, r2, today, uuid, can, isStaff, msg, friendly, VIEWS, route_, loadProducts, store, SUPABASE_URL, SHOP_WA, t, boot };
+window.KSK = { S, sb, $, esc, inr, r2, today, uuid, can, isStaff, msg, friendly, VIEWS, route_, loadProducts, loadMe, store, SUPABASE_URL, SHOP_WA, t, boot };
 }
 </script>
 <script src="modules.js"></script>
