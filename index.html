@@ -216,7 +216,7 @@ function renderNav(route) {
   }
   const nav = $('#nav');
   nav.innerHTML = links.map(([r, l]) => `<a href="#${r}" class="${route === r ? 'on' : ''}">${esc(l)}</a>`).join('') +
-    (S.user ? `<button type="button" id="logout">Logout</button>` : `<a href="#farmerlogin" class="${route === 'farmerlogin' || route === 'register' ? 'on' : ''}">${esc(t('farmer'))}</a><a href="#login" class="${route === 'login' ? 'on' : ''}">${esc(t('login'))}</a>`) +
+    (S.user ? `<button type="button" id="logout">Logout</button>` : `<a href="#login" class="${route === 'login' ? 'on' : ''}">${esc(t('login'))}</a>`) +
     (!isStaff() ? `<span class="langs" role="group" aria-label="Language"><button type="button" data-lang="mr" class="${S.lang === 'mr' ? 'on' : ''}">मराठी</button><button type="button" data-lang="en" class="${S.lang === 'en' ? 'on' : ''}">EN</button></span>` : '');
   nav.querySelectorAll('[data-lang]').forEach((b) => b.onclick = () => { S.lang = b.dataset.lang; store.set('ksk.lang', S.lang); route_(); });
   const lo = $('#logout'); if (lo) lo.onclick = async () => { await sb.auth.signOut(); S.user = null; S.role = null; S.perms = []; location.hash = '#home'; route_(); };
@@ -297,13 +297,12 @@ VIEWS.home = async (app) => {
 VIEWS.login = async (app) => {
   const draw = (note = '') => {
     app.innerHTML = `<div class="wrap" style="max-width:460px"><form class="card stack" id="lf">
-      <h1 style="font-size:28px">Owner / Staff login</h1>
+      <h1 style="font-size:28px">Login</h1>
       <p class="muted small" style="margin:0">Use the email and password given by the shop owner.</p>
       ${note}
       <label class="f">Email<input id="lemail" type="email" autocomplete="email" required></label>
       <label class="f">Password<input id="lpass" type="password" autocomplete="current-password" required></label>
       <button class="btn" type="submit">Login</button>
-      <p class="small muted" style="margin:0">शेतकरी आहात? / Farmer? <a href="#register">शेतकरी नोंदणी · Farmer registration</a></p>
     </form></div>`;
     $('#lf').onsubmit = async (e) => {
       e.preventDefault();
@@ -320,7 +319,8 @@ VIEWS.login = async (app) => {
 // ================= farmer registration (customers only) =================
 // Every account made here is a farmer (customer) account. The database never gives
 // owner or staff rights to a self-made account; only the owner can create staff.
-VIEWS.register = async (app) => {
+VIEWS.register = async () => { location.hash = '#login'; };
+VIEWS._registerOff = async (app) => {
   const mr = S.lang === 'mr';
   const draw = (note = '') => {
     app.innerHTML = `<div class="wrap" style="max-width:460px"><form class="card stack" id="rf">
@@ -345,7 +345,8 @@ VIEWS.register = async (app) => {
   };
   draw();
 };
-VIEWS.farmerlogin = async (app) => {
+VIEWS.farmerlogin = async () => { location.hash = '#login'; };
+VIEWS._farmerloginOff = async (app) => {
   const mr = S.lang === 'mr';
   const draw = (note = '') => {
     app.innerHTML = `<div class="wrap" style="max-width:460px"><form class="card stack" id="fl">
